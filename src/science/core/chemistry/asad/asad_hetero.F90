@@ -50,7 +50,7 @@ USE asad_findreaction_mod, ONLY: asad_findreaction
 USE asad_mod,        ONLY: t, p, tnd, rk, ih_o3, ih_h2o2, ih_so2,              &
                            ih_hno3, ihso3_h2o2, iho2_h, in2o5_h, ihno3_h,      &
                            iclono2_h, iclno2_h, ihocl_h,                       &
-                           ibrono2_h, ibrno2_h, ihobr_h, in2o5_ssa_h,          &
+                           ibrono2_h, ihobr_h, in2o5_ssa_h,                    &
                            iso3_o3, ihso3_o3, ih2o2_oh,                        &
                            ihno3_oh, spb, sph, nbrkx, nhrkx,                   &
                            jpspb, jpsph, jpeq, ih_o3_const,                    &
@@ -77,7 +77,7 @@ INTEGER, INTENT(IN) :: n_points         ! No of spatial points
 
 REAL, INTENT(IN) :: cld_f(n_points)     ! Cloud fraction
 REAL, INTENT(IN) :: cld_l(n_points)     ! Cloud liquid water (kg/kg)
-REAL, INTENT(IN) :: rc_het(n_points,10) ! Heterog. Chem. Rates (tropospheric) !--LS +8
+REAL, INTENT(IN) :: rc_het(n_points,9) ! Heterog. Chem. Rates (tropospheric) !--LS +7
 ! 1-D pH array to be used in asad_hetero
 REAL, INTENT(IN) :: H_plus_1d_arr(n_points)
 
@@ -178,7 +178,6 @@ IF (first_pass) THEN
     iclno2_h   = 0
     ihocl_h    = 0
     ibrono2_h  = 0
-    ibrno2_h   = 0
     ihobr_h    = 0
     
     IF (ukca_config%l_ukca_nr_aqchem .OR. ukca_config%l_ukca_offline_be) THEN
@@ -270,13 +269,10 @@ IF (first_pass) THEN
         ibrono2_h = asad_findreaction( 'BrONO2    ', '          ',             &
                                prods, 2, sph, nhrkx, jphk+1, jpsph )
         prods = ['BrCl      ','Br2       ']
-        ibrno2_h = asad_findreaction( 'BrNO2     ', '          ',              &
-                               prods, 2, sph, nhrkx, jphk+1, jpsph )
-        prods = ['BrCl      ','Br2       ']
         ihobr_h = asad_findreaction( 'HOBr      ', '          ',               &
                                prods, 2, sph, nhrkx, jphk+1, jpsph )
         IF (ihno3_h == 0 .OR. iclono2_h == 0 .OR. iclno2_h == 0 .OR.           &
-            ihocl_h == 0 .OR. ibrono2_h == 0 .OR. ibrno2_h == 0 .OR.           &
+            ihocl_h == 0 .OR. ibrono2_h == 0 .OR.                              &
             ihobr_h == 0 .OR. in2o5_ssa_h == 0) THEN
           WRITE(umMessage,'(A9,I5)') 'ihno3_h: ',ihno3_h
           CALL umPrint(umMessage,src='asad_hetero')
@@ -289,8 +285,6 @@ IF (first_pass) THEN
           WRITE(umMessage,'(A9,I5)') 'ihocl_h: ',ihocl_h
           CALL umPrint(umMessage,src='asad_hetero')
           WRITE(umMessage,'(A9,I5)') 'ibrono2_h: ',ibrono2_h
-          CALL umPrint(umMessage,src='asad_hetero')
-          WRITE(umMessage,'(A9,I5)') 'ibrno2_h: ',ibrno2_h
           CALL umPrint(umMessage,src='asad_hetero')
           WRITE(umMessage,'(A9,I5)') 'ihobr_h: ',ihobr_h
           CALL umPrint(umMessage,src='asad_hetero')
@@ -413,21 +407,17 @@ IF (ukca_config%l_ukca_trophet_ssa) THEN
   ! BrONO2 => 0.35 BrCl + 0.325 Br2 (heterogeneous)
   rk(:,ibrono2_h) = rc_het(:,7)
 
-  ! BrNO2 => 0.35 BrCl + 0.325 Br2 (heterogeneous)
-  rk(:,ibrno2_h) = rc_het(:,8)
-
   ! HOBr => 0.35 BrCl + 0.325 Br2 (heterogeneous)
-  rk(:,ihobr_h) = rc_het(:,9)
+  rk(:,ihobr_h) = rc_het(:,8)
 
   ! N2O5 => phi * ClNO2 + (1 - phi) * 2 * HNO3 (heterogeneous)
-  rk(:,in2o5_ssa_h) = rc_het(:,10)
+  rk(:,in2o5_ssa_h) = rc_het(:,9)
 ELSE
   IF (ihno3_h > 0) rk(:,ihno3_h) = 0.0
   IF (iclono2_h > 0) rk(:,iclono2_h) = 0.0
   IF (iclno2_h > 0) rk(:,iclno2_h) = 0.0
   IF (ihocl_h > 0) rk(:,ihocl_h) = 0.0
   IF (ibrono2_h > 0) rk(:,ibrono2_h) = 0.0
-  IF (ibrno2_h > 0) rk(:,ibrno2_h) = 0.0
   IF (ihobr_h > 0) rk(:,ihobr_h) = 0.0
   IF (in2o5_ssa_h > 0) rk(:,in2o5_ssa_h) = 0.0
 END IF

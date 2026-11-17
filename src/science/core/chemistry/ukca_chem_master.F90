@@ -107,7 +107,7 @@ INTEGER, PARAMETER :: ths = 4096  ! --LS add additional het. reactions on sea-sa
 
 ! Define size of master chemistry
 INTEGER, PARAMETER :: n_chch_master = 406 ! number of known species !DEST +31 DEST_I +18
-INTEGER, PARAMETER :: n_het_master  =  31 ! number of heterogeneous reactions
+INTEGER, PARAMETER :: n_het_master  =  30 ! number of heterogeneous reactions
 INTEGER, PARAMETER :: n_dry_master  = 165 ! number of dry deposition reactions !DEST +3
 INTEGER, PARAMETER :: n_wet_master  = 168 ! number of wet deposition reactions !DEST +8
 INTEGER, PARAMETER :: n_bimol_master = 1272 ! number of bimolecular reactions !DEST +59
@@ -309,7 +309,7 @@ chch_t1(27,'BrCl      ',1,'TR        ','          ',0,0,s+st+cs,0,0,107),      &
 chch_t1(27,'BrCl      ',1,'TR        ','          ',0,1,dest,0,0,107),         &
 !  28        WD: 11, VS_note - DEST add new species that dry deposits
 chch_t1(28,'BrONO2    ',1,'TR        ','          ',0,1,s+st+cs,0,0,107),      &
-! DEST - BrNO2 dry deposits
+! DEST - BrONO2 dry deposits
 chch_t1(28,'BrONO2    ',1,'TR        ','          ',1,1,dest,0,0,107),         &
 !  29
 chch_t1(29,'N2O       ',1,'TR        ','          ',0,0,s+st+cs+dest,0,0,107), &
@@ -1140,16 +1140,14 @@ rath_t1(27,'HOCl      ','          ','Cl2       ','          ','          ',   &
 '          ', 0.000, 0.000, 0.000, 0.000, dest,ths,0,121),                     &
 rath_t1(28,'BrONO2    ','          ','BrCl      ','Br2       ','          ',   &
 '          ', 0.350, 0.325, 0.000, 0.000, dest,ths,0,121),                     &
-rath_t1(29,'BrNO2     ','          ','BrCl      ','Br2       ','          ',   &
-'          ', 0.350, 0.325, 0.000, 0.000, dest,ths,0,121),                     &
-rath_t1(30,'HOBr      ','          ','BrCl      ','Br2       ','          ',   &
+rath_t1(29,'HOBr      ','          ','BrCl      ','Br2       ','          ',   &
 '          ', 0.350, 0.325, 0.000, 0.000, dest,ths,0,121),                     &
 !
 ! Alternative branching of N2O5 uptake on sea-salt aerosol
 ! The sea-salt contribution is removed from heterogeneous reaction 17
 ! in routine ukca_trop_hetchem which should be activated in addition
 ! to account for uptake on other aerosol components.
-rath_t1(31,'N2O5      ','          ','HONO2      ','ClNO2     ','          ',  &
+rath_t1(30,'N2O5      ','          ','HONO2      ','ClNO2     ','          ',  &
 '          ', yield_het_hno3, yield_het_clno2, 0.00, 0.00, dest,ths,0,121)     &
 ]
 ! ----------------------------------------------------------------------

@@ -8769,7 +8769,7 @@ asad_flux_defn('DEP',50155,'W',.TRUE.,0,1,                                     &
 ! LS add additional heterogeneous reaction rates on sea-salt
 ! i_ukca_chem_version=121
 TYPE(asad_flux_defn), PARAMETER, PUBLIC ::                                     &
-asad_trophet_ssa(8) = [                               &
+                         asad_trophet_ssa(7) = [                               &
 !Type'H' need +1 extra surface species in the count of species
 asad_flux_defn('RXN',50350,'H',.FALSE.,0,3,                                    &
 ['HONO2     ','          '],                                                   &
@@ -8787,12 +8787,9 @@ asad_flux_defn('RXN',50354,'H',.FALSE.,0,4,                                    &
 ['BrONO2    ','          '],                                                   &
 ['BrCl      ','Br2       ','          ','          ']),                        &
 asad_flux_defn('RXN',50355,'H',.FALSE.,0,4,                                    &
-['BrNO2     ','          '],                                                   &
-['BrCl      ','Br2       ','          ','          ']),                        &
-asad_flux_defn('RXN',50356,'H',.FALSE.,0,4,                                    &
 ['HOBr      ','          '],                                                   &
 ['BrCl      ','Br2       ','          ','          ']),                        &
-asad_flux_defn('RXN',50357,'H',.FALSE.,0,4,                                    &
+asad_flux_defn('RXN',50356,'H',.FALSE.,0,4,                                    &
 ['N2O5      ','          '],                                                   &
 ['HONO2     ','ClNO2     ','          ','          '])                         &
 ]

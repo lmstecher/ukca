@@ -201,7 +201,7 @@ REAL :: zq(theta_field_size)            ! 1-D water vapour vmr
 REAL :: co2_1d(theta_field_size)        ! 1-D CO2
 REAL :: zprt1d(theta_field_size,jppj)   ! 1-D photolysis rates for ASAD
 REAL :: zdryrt2(theta_field_size, jpdd) ! dry dep rate
-REAL :: rc_het(theta_field_size,10)     ! heterog rates for trop chem !--LS +8
+REAL :: rc_het(theta_field_size,9)     ! heterog rates for trop chem !--LS +7
 
 ! Full ntp array
 REAL :: ntp_data(tot_n_pnts,dim_ntp)
@@ -418,17 +418,14 @@ DO k=1,model_levels
     ! BrONO2
     l = name2ntpindex('het_brono2')
     rc_het(:,7) = ntp_data(kcs:kce,l)
-    ! BrNO2
-    l = name2ntpindex('het_brno2')
-    rc_het(:,8) = ntp_data(kcs:kce,l)
     ! HOBr
     l = name2ntpindex('het_hobr')
-    rc_het(:,9) = ntp_data(kcs:kce,l)
+    rc_het(:,8) = ntp_data(kcs:kce,l)
     ! N2O5 on sea-salt aerosol
     l = name2ntpindex('het_n2o5_ssa')
-    rc_het(:,10) = ntp_data(kcs:kce,l)
+    rc_het(:,9) = ntp_data(kcs:kce,l)
   ELSE
-    rc_het(:,3:10) = 0.0
+    rc_het(:,3:9) = 0.0
   END IF
 
   za(:) = so4_sa(kcs:kce)

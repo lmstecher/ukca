@@ -354,8 +354,6 @@ INTEGER :: ihocl_h                         ! Index for HOCl => Cl2 heterog.
                                            ! reaction on sea-salt
 INTEGER :: ibrono2_h                       ! Index for BrONO2 => 0.35 BrCl + 0.325 Br2
                                            ! heterog. reaction on sea-salt
-INTEGER :: ibrno2_h                        ! Index for BrNO2 => 0.35 BrCl + 0.325 Br2
-                                           ! heterog. reaction on sea-salt
 INTEGER :: ihobr_h                         ! Index for HOBr => 0.35 BrCl + 0.325 Br2
                                            ! heterog. reaction on sea-salt
 INTEGER :: jsro2                           ! Index for summed RO2 concentration

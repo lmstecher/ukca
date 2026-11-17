@@ -265,7 +265,7 @@ USE ukca_trop_hetchem_mod, ONLY: ukca_trop_hetchem,                            &
                                  ihet_hno3_ssa, ihet_n2o5_ssa,                 &
                                  ihet_clono2_ssa, ihet_clno2_ssa,              &
                                  ihet_hocl_ssa, ihet_brono2_ssa,               &
-                                 ihet_brno2_ssa, ihet_hobr_ssa
+                                 ihet_hobr_ssa
 
 USE ukca_fieldname_mod, ONLY: maxlen_fieldname
 USE ukca_environment_fields_mod, ONLY: lscat_zhang
@@ -403,7 +403,7 @@ INTEGER :: tid_omp        ! thread id for parallel region
 
 REAL :: a3d_tmp(row_length, rows, model_levels) ! temporary 3D array re-used
 
-INTEGER, PARAMETER :: nhet = 10 !--LS +8
+INTEGER, PARAMETER :: nhet = 9 !--LS +7
 ! Number of heterogeneous reaction rates
 
 INTEGER, PARAMETER :: nmts = 1
@@ -2487,12 +2487,6 @@ DO ik = 1, nseg
       ! BrONO2 -> 0.35 BrCl + 0.325 Br2
       CALL select_array_segment(nbs, 1,  ihet_brono2_ssa, i_start, i_end)
       i = name2ntpindex('het_brono2')
-      CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,                      &
-                      seg_het_rates(i_start:i_end), all_ntp(i)%data_3d(1, 1, 1))
-
-      ! BrNO2 -> 0.35 BrCl + 0.325 Br2
-      CALL select_array_segment(nbs, 1,  ihet_brno2_ssa, i_start, i_end)
-      i = name2ntpindex('het_brno2')
       CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,                      &
                       seg_het_rates(i_start:i_end), all_ntp(i)%data_3d(1, 1, 1))
 
