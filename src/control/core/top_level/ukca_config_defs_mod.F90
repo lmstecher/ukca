@@ -426,12 +426,7 @@ ELSE IF (ukca_config%l_ukca_strat .OR. ukca_config%l_ukca_strattrop .OR.       &
       END IF
       n_chem_tracers = 71         ! No chem tracers
       IF (ukca_config%l_ukca_trophet) THEN
-        IF (ukca_config%l_ukca_trophet_ssa) THEN
-           !--LS additional heterogenous reactions on SSA
-           nr_therm = 242        ! thermal reactions
-        ELSE
-           nr_therm = 241        ! thermal reactions
-        END IF
+        nr_therm     = 241        ! thermal reactions
       ELSE
         nr_therm     = 239        ! thermal reactions
       END IF
@@ -534,13 +529,18 @@ ELSE IF (ukca_config%l_ukca_strat .OR. ukca_config%l_ukca_strattrop .OR.       &
       END IF
       n_chem_tracers = 96         ! No chem tracers !DEST: 71+25
       IF (ukca_config%l_ukca_trophet) THEN
-        nr_therm     = 299        ! thermal reactions, LS 241-9 (defined differently for DEST)
-                                  ! + 59 (bimol DEST) + 2 (termol DEST) 
-                                  ! + 5 (het DEST; added back het reactions that was defined differently)
+        IF (ukca_config%l_ukca_trophet_ssa) THEN
+           !--LS additional heterogenous reactions on SSA
+           nr_therm = 300        ! thermal reactions
+        ELSE
+           nr_therm = 299        ! thermal reactions, LS 241-9 (defined differently for DEST)
+                                 ! + 59 (bimol DEST) + 2 (termol DEST)
+                                 ! + 5 (het DEST; added back het reactions that are defined differently)
+        END IF
       ELSE
         nr_therm     = 297        ! thermal reactions, LS 239-9 (defined differently for DEST)
                                   ! + 59 (bimol DEST) + 2 (termol DEST) 
-                                  ! + 5 (het DEST added back het reactions that was defined differently)
+                                  ! + 5 (het DEST; added back het reactions that are defined differently)
       END IF
       nr_phot        = 59         ! photolytic (ATA)
 
