@@ -194,7 +194,7 @@ REAL :: zq(tot_n_pnts)            ! 1-D water vapour vmr
 REAL :: co2_1d(tot_n_pnts)        ! 1-D CO2
 REAL :: zprt1d(tot_n_pnts,jppj)   ! 1-D photolysis rates for ASAD
 REAL :: zdryrt2(tot_n_pnts,jpdd)  ! dry dep rate
-REAL :: rc_het(tot_n_pnts,3)      ! heterog rates for trop chem !--LS +1
+REAL :: rc_het(tot_n_pnts,4)      ! heterog rates for trop chem !--LS +2
 
 ! 1-D mask for stratosphere
 LOGICAL :: stratflag(tot_n_pnts)
@@ -272,8 +272,12 @@ IF (ukca_config%l_ukca_trophet_ssa) THEN
   ! HNO3
   l = name2ntpindex('het_hno3  ')
   rc_het(:,3) = ntp_data(:,l)
+  ! ClONO2
+  l = name2ntpindex('het_clono2')
+  rc_het(:,4) = ntp_data(:,l)
 ELSE
   rc_het(:,3) = 0.0
+  rc_het(:,4) = 0.0
 END IF
       
 zdryrt2(:,:) = 0.0e0

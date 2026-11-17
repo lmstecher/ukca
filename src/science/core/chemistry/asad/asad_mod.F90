@@ -344,6 +344,8 @@ INTEGER :: iho2_h                          ! Index for HO2 + HO2 => H2O2
                                            ! heterogeneous reaction
 INTEGER :: ihno3_h                         ! Index for HNO3 => HCl heterog.
                                            ! reaction
+INTEGER :: iclono2_h                       ! Index for ClONO2 => Cl2 heterog.
+                                           ! reaction
 INTEGER :: jsro2                           ! Index for summed RO2 concentration
 
 LOGICAL :: ljacx

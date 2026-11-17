@@ -28,6 +28,9 @@
 !    * cal_hno3:   Function to compute gamma sticking factor for
 !                  HNO3 uptake on sea-salt aerosol
 !
+!    * cal_clono2: Function to compute gamma sticking factor for
+!                  ClONO2 uptake on sea-salt aerosol
+!
 !    * cal_loss1k: Function to calculate the first order loss rate of
 !                  species on wet aerosol surface.
 !
@@ -48,7 +51,7 @@
 MODULE ukca_trop_hetchem_mod
 
 USE ukca_config_constants_mod, ONLY: rmol, avogadro
-USE ukca_constants,       ONLY: pi, m_ho2, m_n2o5, m_hno3, m_air
+USE ukca_constants,       ONLY: pi, m_ho2, m_n2o5, m_hno3, m_clono2, m_air
 
 USE ukca_mode_setup,      ONLY: nmodes,                                        &
                                 cp_su, cp_bc, cp_oc, cp_cl,                    &
@@ -75,6 +78,8 @@ INTEGER, PARAMETER, PUBLIC :: ihet_n2o5    = 1
 INTEGER, PARAMETER, PUBLIC :: ihet_ho2_ho2 = 2
 ! 3. Index for reaction of HNO3 on sea-salt aerosol
 INTEGER, PARAMETER, PUBLIC :: ihet_hno3_ssa = 3
+! 4. Index for reaction of ClONO2 on sea-salt aerosol
+INTEGER, PARAMETER, PUBLIC :: ihet_clono2_ssa = 4
 
 INTEGER    :: errcode            ! Error code
 
@@ -202,6 +207,7 @@ molec_weight(:) = 9.0e5
 molec_weight(ihet_n2o5)    = m_n2o5
 molec_weight(ihet_ho2_ho2) = m_ho2
 molec_weight(ihet_hno3_ssa) = m_hno3
+molec_weight(ihet_clono2_ssa) = m_clono2
 IF (ANY(molec_weight > 1.0e5)) THEN
   cmessage = ' Molecular weights not defined for all cases'
   errcode = 1
@@ -252,7 +258,16 @@ DO i=1,nhet
            MINVAL(sticking_cf(:,i,cp_cl)),                                    &
            SUM(sticking_cf(:,i,cp_cl))/SIZE(sticking_cf(:,i,cp_cl))
       CALL umPrint(umMessage,src='ukca_trop_hetchem')
-   END IF
+    END IF
+  ELSE IF ( i == ihet_clono2_ssa ) THEN
+    ! Only sea-salt component
+    sticking_cf(:,i,cp_cl) = cal_clono2(cp_cl, nbox, temp(:), rh(:))
+    IF (PrintStatus >= PrStatus_Diag) THEN
+      WRITE(umMessage,'(2I0,3E15.6)') i,cp_cl,MAXVAL(sticking_cf(:,i,cp_cl)), &
+           MINVAL(sticking_cf(:,i,cp_cl)),                                    &
+           SUM(sticking_cf(:,i,cp_cl))/SIZE(sticking_cf(:,i,cp_cl))
+      CALL umPrint(umMessage,src='ukca_trop_hetchem')
+    END IF
   ELSE
     cmessage = ' Error in calculating sticking_cf'
     errcode = 1
@@ -368,7 +383,7 @@ DO i=1,nhet
   DO imode=1,nmodes
     IF (mode(imode)) THEN
       !--LS Calculation of rates for het. reactions on sea-salt aerosol
-      IF ( i == ihet_hno3_ssa ) THEN
+      IF ( i == ihet_hno3_ssa .OR. i == ihet_clono2_ssa ) THEN
         ! Only calculate if additional het. reactions switched on
         IF (ukca_config%l_ukca_trophet_ssa) THEN
           ! Only do for modes with sea-salt aerosol
@@ -446,6 +461,11 @@ IF (PrintStatus >= PrStatus_Diag) THEN
                      'rc_hno3:  ',MAXVAL(het_rates(:,3)),                      &
                        MINVAL(het_rates(:,3)),                                 &
                        SUM(het_rates(:,3))/SIZE(het_rates(:,3))
+  CALL umPrint(umMessage,src='ukca_trop_hetchem')
+  WRITE(umMessage,'(A,3E15.6)')                                                &
+                     'rc_clono2:  ',MAXVAL(het_rates(:,4)),                    &
+                       MINVAL(het_rates(:,4)),                                 &
+                       SUM(het_rates(:,4))/SIZE(het_rates(:,4))
   CALL umPrint(umMessage,src='ukca_trop_hetchem')
 END IF
 
@@ -964,6 +984,72 @@ END SELECT
 IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
 RETURN
 END FUNCTION cal_hno3
+
+! ===============================================================
+!                ClONO2   F U N C T I O N
+! ===============================================================
+
+!================================================================
+! Function ClONO2 computes the GAMMA sticking factor
+! for reaction ClONO2 => Cl2 on sea-salt aerosol.
+!
+! NOTES: only used for sea-salt component
+!================================================================
+
+FUNCTION cal_clono2(aerotype, nbox, temp, rh)
+IMPLICIT NONE
+
+! Arguments
+INTEGER, INTENT(IN) :: aerotype         ! # denoting aerosol cpt
+INTEGER, INTENT(IN) :: nbox             ! No of points
+
+REAL,    INTENT(IN) :: temp(nbox)     ! Temperature [K]
+REAL,    INTENT(IN) :: rh(nbox)       ! Relative Humidity [fraction]
+
+! Function return value
+REAL :: cal_clono2(nbox)
+
+CHARACTER(LEN=errormessagelength) :: cmessage ! Error message
+
+INTEGER(KIND=jpim), PARAMETER :: zhook_in  = 0
+INTEGER(KIND=jpim), PARAMETER :: zhook_out = 1
+REAL(KIND=jprb)               :: zhook_handle
+
+! dummy loop variable
+INTEGER :: i
+
+CHARACTER(LEN=*), PARAMETER :: RoutineName='CAL_ClONO2'
+
+IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+
+! Special handling for various aerosols
+SELECT CASE ( aerotype )
+  !----------------
+  ! Sea salt
+  ! accum & coarse
+  !----------------
+CASE ( cp_cl )
+   !===========================================================
+   ! Constant uptake coefficient used in TOMCAT
+   ! Hossaini et al., 2016
+   ! J. Geophys. Res. Atmos., 2016, 121, 14
+   !===========================================================
+   cal_clono2(:) = 0.02
+
+CASE DEFAULT
+  cmessage='Unknown aerosol surface for ClONO2 uptake on sea-salt aerosol'
+  WRITE(umMessage,'(A)') cmessage,' aerotype=',aerotype
+  CALL umPrint(umMessage,src='ukca_trop_hetchem')
+  WRITE(umMessage,'(A,I0)') 'AEROSOL TYPE =',aerotype
+  CALL umPrint(umMessage,src='ukca_trop_hetchem')
+  errcode = aerotype
+  CALL ereport('UKCA_TROP_HETCHEM_MOD:CAL_ClONO2',errcode,cmessage)
+
+END SELECT
+
+IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+RETURN
+END FUNCTION cal_clono2
 !--LS
 
 ! =========================================================================

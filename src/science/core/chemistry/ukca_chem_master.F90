@@ -107,7 +107,7 @@ INTEGER, PARAMETER :: ths = 4096  ! --LS add additional het. reactions on sea-sa
 
 ! Define size of master chemistry
 INTEGER, PARAMETER :: n_chch_master = 406 ! number of known species !DEST +31 DEST_I +18
-INTEGER, PARAMETER :: n_het_master  =  24 ! number of heterogeneous reactions
+INTEGER, PARAMETER :: n_het_master  =  25 ! number of heterogeneous reactions
 INTEGER, PARAMETER :: n_dry_master  = 165 ! number of dry deposition reactions !DEST +3
 INTEGER, PARAMETER :: n_wet_master  = 168 ! number of wet deposition reactions !DEST +8
 INTEGER, PARAMETER :: n_bimol_master = 1272 ! number of bimolecular reactions !DEST +59
@@ -1126,6 +1126,8 @@ rath_t1(23,'BrONO2    ','HBr       ','Br2       ','HONO2     ','          ',   &
 
 !-- LS Heterogenous reaction on sea-salt aerosol
 rath_t1(24,'HONO2     ','          ','HCl       ','          ','          ',   &
+'          ', 0.000, 0.000, 0.000, 0.000, dest,ths,0,121),                     &
+rath_t1(25,'ClONO2    ','          ','Cl2       ','          ','          ',   &
 '          ', 0.000, 0.000, 0.000, 0.000, dest,ths,0,121)                      &
 ]
 ! ----------------------------------------------------------------------
