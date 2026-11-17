@@ -1164,8 +1164,8 @@ CASE ( cp_cl )
    ! J. Geophys. Res. Atmos., 2016, 121, 14
    !===========================================================
    !cal_hno3(:) = 0.5
-   ! for sensitivity test
-   cal_hno3(:) = 0.25
+   ! Reduce for sensitivity test
+   cal_hno3(:) = 0.05
 
    !===========================================================
    ! RH dependant uptake coefficient used in GLOMAP-mode
