@@ -72,7 +72,7 @@ SUBROUTINE ukca_aero_ctl(i_month, i_day_number,                                &
                 wetox_in_aer,                                                  &
                 all_ntp,                                                       &
                 nseg, nbox_s, ncol_s, lbase, stride_s,                         &
-                L_stratosphere                                                 &
+                L_stratosphere, grid_volume                                    &
                 )
 
 USE ukca_um_legacy_mod, ONLY: stashcode_glomap_sec,                            &
@@ -102,7 +102,7 @@ USE ukca_mode_verbose_mod, ONLY: verbose => glob_verbose
 USE ukca_mode_check_artefacts_mod, ONLY:                                       &
                             ukca_mode_check_artefacts
 USE ukca_cspecies,    ONLY: n_h2so4,n_h2o2,n_so2,n_o3,n_sec_org, n_sec_org_i,  &
-                            n_hono2,n_nh3
+                            n_hono2,n_nh3, n_hcl, n_n2o5
 USE ukca_mode_diags_mod,  ONLY: l_ukca_cmip6_diags,                            &
                             l_ukca_pm_diags, mdwat_diag,                       &
                             wetdp_diag
@@ -116,7 +116,7 @@ USE ukca_config_specification_mod, ONLY:                                       &
                             i_ukca_activation_jones,                           &
                             glomap_variables
 USE ukca_config_constants_mod, ONLY: avogadro, boltzmann
-USE ukca_constants, ONLY: pi
+USE ukca_constants, ONLY: pi, m_hcl, m_n2o5
 
 USE ukca_ntp_mod,     ONLY: ntp_type, dim_ntp, name2ntpindex
 
@@ -265,7 +265,8 @@ USE ukca_trop_hetchem_mod, ONLY: ukca_trop_hetchem,                            &
                                  ihet_hno3_ssa, ihet_n2o5_ssa,                 &
                                  ihet_clono2_ssa, ihet_clno2_ssa,              &
                                  ihet_hocl_ssa, ihet_brono2_ssa,               &
-                                 ihet_hobr_ssa
+                                 ihet_hobr_ssa, ihet_n2o5_prod1,               &
+                                 ihet_n2o5_prod2
 
 USE ukca_fieldname_mod, ONLY: maxlen_fieldname
 USE ukca_environment_fields_mod, ONLY: lscat_zhang
@@ -377,6 +378,9 @@ INTEGER, INTENT(IN) :: nbox_s(nseg)   ! the size of each segment (grid-boxes)
 !Yao: Stratosphere flag (same as used in ukca_hetero_mod)
 LOGICAL, INTENT(IN) :: L_stratosphere(row_length, rows, model_levels)
 
+! Grid cell volume (m^3) - theta levels
+REAL, INTENT(IN) :: grid_volume(row_length,rows,model_levels)
+
 ! Local variables
 
 ! Caution - pointers to TYPE glomap_variables%
@@ -403,7 +407,7 @@ INTEGER :: tid_omp        ! thread id for parallel region
 
 REAL :: a3d_tmp(row_length, rows, model_levels) ! temporary 3D array re-used
 
-INTEGER, PARAMETER :: nhet = 9 !--LS +7
+INTEGER, PARAMETER :: nhet = 11 !--LS +9
 ! Number of heterogeneous reaction rates
 
 INTEGER, PARAMETER :: nmts = 1
@@ -728,6 +732,12 @@ REAL :: seg_zho2(nbox)
 REAL :: seg_znotg(nbox)
 ! Background vmr of O3 (dimensionless)
 REAL :: seg_zo3(nbox)
+! Number concentration of HCl (molecules per cc)
+REAL :: seg_zhcl(nbox)
+! Number concentration of N2O5 (molecules per cc)
+REAL :: seg_zn2o5(nbox)
+! Grid cell volume (m^3)
+REAL :: seg_gridvol(nbox)
 
 INTEGER :: errcode
 INTEGER(KIND=jpim), PARAMETER :: zhook_in  = 0
@@ -1289,7 +1299,7 @@ END IF
 !$OMP mode, mode_diags, model_levels, modesol, mox,                            &
 !$OMP msec_org, msec_orgi, msotwo,                                             &
 !$OMP n_h2o2, n_h2so4, n_merge_3d, n_o3, n_sec_org, n_sec_org_i, n_so2,        &
-!$OMP n_hono2, n_nh3, mhno3, mnh3,                                             &
+!$OMP n_hono2, n_nh3, n_hcl, n_n2o5, mhno3, mnh3,                              &
 !$OMP nadvg, nbadmdt_3d, nbox, nbox_s, nbudaer, nchemg, ichem, ncol_s, ncp,    &
 !$OMP nmasddepsunucsol, nmasddepsuaitsol, nmasddepsuaccsol, nmasddepsucorsol,  &
 !$OMP nmasddepssaccsol, nmasddepsscorsol, nmasddepbcaitsol, nmasddepbcaccsol,  &
@@ -1366,7 +1376,7 @@ END IF
 !$OMP sea_ice_frac, scale_delso2, sigmag, stride_s, temp, u_s,                 &
 !$OMP ukca_config, ukcaD1codes, verbose, verbose_local,                        &
 !$OMP wetdp_diag, wetox_in_aer, z0m, z_half_alllevs, zbl,                      &
-!$OMP L_stratosphere)                                                          &
+!$OMP L_stratosphere, grid_volume)                                             &
 !$OMP     PRIVATE(cmessage, dp0, errcode,                                      &
 !$OMP             ifirst, i, i_end, i_end_cp, i_start, i_start_cp,             &
 !$OMP             ic, icp, ik, itra, iaer, imode, j, jl, jl2, jv, k,           &
@@ -1377,6 +1387,7 @@ END IF
 !$OMP             seg_craing_up,seg_csnowg, seg_delso2, seg_delso2_2,          &
 !$OMP             seg_draing,seg_drydp, seg_dsnowg, seg_dvisc, seg_dvol,       &
 !$OMP             seg_erf_arg,seg_erfterm, seg_fac, seg_fconv_conv,            &
+!$OMP             seg_gridvol,                                                 &
 !$OMP             seg_height,seg_het_rates, seg_htpblg, seg_iarr, seg_ilscat,  &
 !$OMP             seg_jlabove, seg_karr, seg_land_frac, seg_larr, seg_lday,    &
 !$OMP             seg_lowcloud, seg_lwc, seg_md, seg_mdt, seg_mdtfixflag,      &
@@ -1387,8 +1398,8 @@ END IF
 !$OMP             seg_sarea, seg_seaice, seg_sm, seg_surtp, seg_t,             &
 !$OMP             seg_tr_rs, seg_tsqrt, seg_ustr, seg_v1d_tmp, seg_vba,        &
 !$OMP             seg_vconc, seg_vfac, seg_wetdp, seg_wetrp, seg_wvol,         &
-!$OMP             seg_zh2o2, seg_zho2, seg_znotg, seg_zo3, seg_stratflag,      &
-!$OMP             y)
+!$OMP             seg_zh2o2, seg_zho2, seg_zhcl, seg_znotg, seg_zo3,           &
+!$OMP             seg_zn2o5, seg_stratflag, y)
 
 ! dealing with non-uniform segments
 IF ( nseg > 1 ) THEN
@@ -1501,6 +1512,8 @@ DO ik = 1, nseg
     seg_zo3(jl) = 0.0
     seg_zho2(jl) = 0.0
     seg_zh2o2(jl) = 0.0
+    seg_zhcl(jl) = 0.0   ! Only used for ukca_trop_hetchem
+    seg_zn2o5(jl) = 0.0  ! Only used for ukca_trop_hetchem
     seg_lday(jl) = 0
   END DO
   !
@@ -1535,6 +1548,8 @@ DO ik = 1, nseg
 
   CALL extract_seg(lb, ncs, nbs, stride_s, model_levels,                       &
                    z_half_alllevs(1, 1, 1), seg_height(1))
+  CALL extract_seg(lb, ncs, nbs, stride_s, model_levels,                       &
+                   grid_volume(1, 1, 1) ,seg_gridvol(1))
   CALL extract_seg_logical(lb, ncs, nbs, stride_s, model_levels,               &
                            L_stratosphere(1, 1, 1), seg_stratflag(1))
 
@@ -2436,11 +2451,30 @@ DO ik = 1, nseg
 
   ! Calculate heterogeneous rate coeffs for tropospheric chemistry
   IF (ukca_config%l_ukca_trophet) THEN
+    ! Set N2O5 and HCl number concentrations (# cm-3)
+    ! all_tracers are tracer mass mixing ratios
+    ! HCl
+    CALL extract_seg(lb, ncs, nbs, stride_s, model_levels,                   &
+                       all_tracers(1, 1, 1, n_hcl), seg_v1d_tmp(1))
+    DO jl = 1, nbs
+      ! seg_hcl in molecules cm^-3
+      ! m_hcl in g/mol and seg_gridvol in m^3 -> conversion factor 1.0e-3
+      seg_zhcl(jl) = seg_sm(jl) * avogadro * seg_v1d_tmp(jl) / m_hcl / seg_gridvol(jl) * 1.0e-3
+    END DO
+
+    ! N2O5
+    CALL extract_seg(lb, ncs, nbs, stride_s, model_levels,                   &
+                       all_tracers(1, 1, 1, n_n2o5), seg_v1d_tmp(1))
+    DO jl = 1, nbs
+      ! seg_n2o5 in molecules cm^-3
+      ! m_n2o5 in g/mol and seg_gridvol in m^3 -> conversion factor 1.0e-3
+      seg_zn2o5(jl) = seg_sm(jl) * avogadro * seg_v1d_tmp(jl) / m_n2o5 / seg_gridvol(jl) * 1.0e-3
+    END DO
 
     ! Yao change the input from wetdp to wetrp as the trop_hetchem needs wet radius
     CALL ukca_trop_hetchem(nbs,nhet, seg_t,seg_rh, seg_aird,                   &
                            seg_pvol, seg_wetrp, seg_sarea,                     &
-                           seg_pupper, seg_stratflag,                          &
+                           seg_pupper, seg_zhcl, seg_zn2o5, seg_stratflag,     &
                            seg_het_rates)
 
     ! Now copy the het_rates into the all_ntp array
@@ -2494,6 +2528,18 @@ DO ik = 1, nseg
       ! HOBr -> 0.35 BrCl + 0.325 Br2
       CALL select_array_segment(nbs, 1,  ihet_hobr_ssa, i_start, i_end)
       i = name2ntpindex('het_hobr')
+      CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,                      &
+                      seg_het_rates(i_start:i_end), all_ntp(i)%data_3d(1, 1, 1))
+
+      ! N2O5 -> 2 HNO3 + N2O5
+      CALL select_array_segment(nbs, 1,  ihet_n2o5_prod1, i_start, i_end)
+      i = name2ntpindex('het_n2o5_prod1')
+      CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,                      &
+                      seg_het_rates(i_start:i_end), all_ntp(i)%data_3d(1, 1, 1))
+
+      ! N2O5 + HCl -> HNO3 + N2O5 + ClNO2
+      CALL select_array_segment(nbs, 1,  ihet_n2o5_prod2, i_start, i_end)
+      i = name2ntpindex('het_n2o5_prod2')
       CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,                      &
                       seg_het_rates(i_start:i_end), all_ntp(i)%data_3d(1, 1, 1))
     END IF

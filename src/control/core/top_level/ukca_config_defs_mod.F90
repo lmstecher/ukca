@@ -533,7 +533,7 @@ ELSE IF (ukca_config%l_ukca_strat .OR. ukca_config%l_ukca_strattrop .OR.       &
       IF (ukca_config%l_ukca_trophet) THEN
         IF (ukca_config%l_ukca_trophet_ssa) THEN
            !--LS additional heterogenous reactions on SSA
-           nr_therm = 305        ! thermal reactions
+           nr_therm = 308        ! thermal reactions
         ELSE
            nr_therm = 298        ! thermal reactions, LS 241-9 (defined differently for DEST)
                                  ! + 58 (bimol DEST) + 2 (termol DEST)

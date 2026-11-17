@@ -105,6 +105,12 @@ INTEGER, PARAMETER, PUBLIC :: ihet_hobr_ssa = 8
 ! 9. Index for reaction of N2O5 on sea-salt aerosol
 ! Additional chlorine-releasing branch 
 INTEGER, PARAMETER, PUBLIC :: ihet_n2o5_ssa = 9
+! 10. Index for reaction of N2O5 on other aerosol components
+! HNO3 production branch
+INTEGER, PARAMETER, PUBLIC :: ihet_n2o5_prod1 = 10
+! 11. Index for reaction of N2O5 on other aerosol components
+! chlorine-releasing branch 
+INTEGER, PARAMETER, PUBLIC :: ihet_n2o5_prod2 = 11
 
 ! STASH items of asad reaction flux diagnostics
 INTEGER, PARAMETER, PUBLIC :: stash_hno3_ssa   = 50350 ! HONO2 -> HCl
@@ -115,10 +121,15 @@ INTEGER, PARAMETER, PUBLIC :: stash_brono2_ssa = 50354 ! BrONO2 -> 0.325 Br2 + 0
 INTEGER, PARAMETER, PUBLIC :: stash_hobr_ssa   = 50355 ! HOBr -> 0.325 Br2 + 0.35 BrCl
 INTEGER, PARAMETER, PUBLIC :: stash_n2o5_ssa   = 50356 ! N2O5 -> phi ClNO2 + (2-phi) HONO2 flux
 
-! N2O5 uptake on sea-salt aerosol
+! Clno2 yield of N2O5 uptake on sea-salt aerosol
 ! N2O5 => (2 - yield_het_clno2) * HNO3 + yield_het_clno2 * ClNO2
 REAL, PARAMETER, PUBLIC :: yield_het_clno2 = 0.5
 REAL, PARAMETER, PUBLIC :: yield_het_hno3  = (2.0 - yield_het_clno2)
+! ClNO2 yield of N2O5 uptake on other aerosol components
+! Adopted from CESM2-SLH (clno2_yield_Erin)
+REAL, PARAMETER, PUBLIC :: yield_het_clno2_cyc = 0.138
+!
+REAL, PARAMETER :: small_conc = 1000.0
 
 INTEGER    :: errcode            ! Error code
 
@@ -127,8 +138,8 @@ CHARACTER(LEN=*), PARAMETER, PRIVATE :: ModuleName='UKCA_TROP_HETCHEM_MOD'
 CONTAINS
 
 SUBROUTINE ukca_trop_hetchem(nbox, nhet, temp, rh, aird, pvol,                 &
-                             wetdp, sarea, pupper, stratflag, het_rates)
-
+                             wetdp, sarea, pupper, hcl_conc, n2o5_conc,        &
+                             stratflag, het_rates)
 IMPLICIT NONE
 
 ! Arguments
@@ -145,6 +156,8 @@ REAL, INTENT(IN)    :: pvol(nbox,nmodes,glomap_variables%ncp)
 REAL, INTENT(IN)    :: wetdp(nbox,nmodes)   ! Mean wet radius for the mode [cm]
 REAL, INTENT(IN)    :: sarea(nbox,nmodes)   ! Surface area concentn. [cm^2/cm^3]
 REAL, INTENT(IN)    :: pupper(nbox)         ! Air pressure at upper interface (Pa)
+REAL, INTENT(IN)    :: hcl_conc(nbox)       ! HCl number concentration (cm^3)
+REAL, INTENT(IN)    :: n2o5_conc(nbox)      ! N2O5 number concentration (cm^3)
 LOGICAL, INTENT(IN) :: stratflag(nbox)      ! Yao True for cells in stratosphere
 REAL, INTENT(OUT)   :: het_rates(nbox,nhet) ! rate coefficients
 
@@ -157,26 +170,26 @@ LOGICAL, POINTER :: component(:,:)
 LOGICAL, POINTER :: mode (:)
 INTEGER, POINTER :: ncp
 
-INTEGER :: i                            ! Loop variable
+INTEGER :: i,j                          ! Loop variable
 INTEGER :: imode                        ! mode loop counter
 INTEGER :: icp                          ! component loop counter
 INTEGER :: idx                          ! Index for arrays with sea-salt modes only
-
-REAL    :: molec_weight(nhet)           ! Molecular weights of species
+INTEGER :: nhet_calc                    ! Last two rates are calculated differently
+REAL    :: molec_weight(nhet-2)         ! Molecular weights of species
 
 ! Gamma calculated by CAL_* [unitless]
-REAL    :: sticking_cf(nbox,nhet,glomap_variables%ncp)
+REAL    :: sticking_cf(nbox,nhet-2,glomap_variables%ncp)
 
 REAL    :: total_vol(nbox,nmodes)       ! Total volume of each mode
 
 ! pvol/total_vol for each mode, unitless
 REAL    :: frac_vol(nbox,nmodes,glomap_variables%ncp)
 
-REAL    :: mode_gamma(nbox,nhet,nmodes) ! Weighted gammas for each mode
-REAL    :: mode_rate(nbox,nhet,nmodes)  ! First order loss rate coefficient
-REAL    :: total_sa(nbox)               ! Total aerosol surface area
+REAL    :: mode_gamma(nbox,nhet-2,nmodes) ! Weighted gammas for each mode
+REAL    :: mode_rate(nbox,nhet-2,nmodes)  ! First order loss rate coefficient
+REAL    :: total_sa(nbox)                 ! Total aerosol surface area
 
-REAL    :: mode_rate_dummy(nbox)        ! Dummy variable to store mode_rate
+REAL    :: mode_rate_dummy(nbox)             ! Dummy variable to store mode_rate
 
 CHARACTER(LEN=errormessagelength) :: cmessage           ! Error message
 
@@ -193,6 +206,9 @@ INTEGER, PARAMETER :: nssmodes = 2 ! # of sea-salt modes
 REAL :: sarea_ssa(nbox,nssmodes)
 
 IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+
+! Last two rates are calculated differently, do calculations only for nhet_calc
+nhet_calc = nhet - 2
 
 ! Caution - pointers to TYPE glomap_variables%
 !           have been included here to make the code easier to read
@@ -263,7 +279,7 @@ IF (ANY(molec_weight > 1.0e5)) THEN
 END IF
 
 ! ========================================================
-!  1. Calculate gamma on each aerosol type for 1,nhet
+!  1. Calculate gamma on each aerosol type for 1,nhet_calc
 ! ========================================================
 
 ! Get <gamma> for N2O5 or HO2 reaction, which is a function of aerosol type,
@@ -273,7 +289,7 @@ IF (PrintStatus >= PrStatus_Diag) THEN
   CALL umPrint( 'Sticking_cf:')
 END IF
 sticking_cf(:,:,:) = 0.0e0
-DO i=1,nhet
+DO i=1,nhet_calc
   IF ( i == ihet_n2o5 ) THEN
     DO icp=1,ncp      ! No of components
       IF (icp /= cp_nh4) THEN
@@ -367,9 +383,9 @@ DO i=1,nhet
     errcode = 1
     CALL ereport('UKCA_TROP_HETCHEM',errcode,cmessage)
   END IF
-END DO   ! end of loop over nhet
+END DO   ! end of loop over nhet_calc
 
-! So now we have an array sticking_cf(nbox,nhet,aerotypes)
+! So now we have an array sticking_cf(nbox,nhet_calc,aerotypes)
 !  with gamma for n2o5 and ho2 for each aerosol type.
 
 ! =================================================================
@@ -425,7 +441,7 @@ END DO  ! end of loop over modes
 !   e.g. gammaSO4*frac_volSO4, for each component, then sum up over each mode.
 
 mode_gamma(:,:,:) = 0.0
-DO i=1,nhet
+DO i=1,nhet_calc
   DO imode=1,nmodes
     IF (mode(imode)) THEN
       DO icp=1,ncp
@@ -436,9 +452,9 @@ DO i=1,nhet
       END DO ! end loop over ncp
     END IF
   END DO ! end loop over nmodes
-END DO  ! end loop over nhet
+END DO  ! end loop over nhet_calc
 
-! So now we have mode_gamma(nbox,nhet,nmodes)
+! So now we have mode_gamma(nbox,nhet_calc,nmodes)
 
 ! Calculate surface area concentration of sea-salt aerosol scaled by fractional volume
 DO imode = mode_acc_sol, mode_cor_sol
@@ -474,7 +490,7 @@ IF (PrintStatus >= PrStatus_Diag) THEN
   CALL umPrint( 'Mode_rate:')
 END IF
 mode_rate(:,:,:) = 0.0e0
-DO i=1,nhet
+DO i=1,nhet_calc
   DO imode=1,nmodes
     IF (mode(imode)) THEN
       !--LS Calculation of rates for het. reactions on sea-salt aerosol
@@ -556,7 +572,7 @@ DO imode=1,nmodes
 END DO
 
 het_rates(:,:)=0.0e0
-DO i=1,nhet
+DO i=1,nhet_calc
   DO imode=1,nmodes
     IF (mode(imode)) THEN
       WHERE (total_sa > 1.0e-30)
@@ -566,12 +582,37 @@ DO i=1,nhet
   END DO
 END DO
 
+! Calculate reaction rates for heterogeneous cycling of chlorine
+IF (ukca_config%l_ukca_trophet_ssa) THEN
+  DO j=1,nbox
+    IF ( (n2o5_conc(j) > small_conc) .AND. (hcl_conc(j) > small_conc) ) THEN
+      ! Yield of HNO3 branch
+      het_rates(j,ihet_n2o5_prod1) = (1.0 - yield_het_clno2_cyc) * het_rates(j,ihet_n2o5)
+      ! 
+      IF ( n2o5_conc(j) > hcl_conc(j) ) THEN
+        ! HCl limited: d[ClNO2]/dt = - rhet * [N2O5] * [HCl] / [N2O5] = - rhet * [HCl]
+        ! Is this really het_rates(:,ihet_n2o5) or should this be het_rate dependent on HCl properties???
+        het_rates(j,ihet_n2o5_prod2) = yield_het_clno2_cyc * het_rates(j,ihet_n2o5) / n2o5_conc(j)
+      ELSE
+        ! HCl limited: d[ClNO2]/dt = - rhet * [N2O5] * [HCl] / [HCl] = - rhet * [N2O5]
+        het_rates(j,ihet_n2o5_prod2) = yield_het_clno2_cyc * het_rates(j,ihet_n2o5) / hcl_conc(j)
+      END IF
+    ELSE
+      ! Only HNO3 is produced
+      het_rates(j,ihet_n2o5_prod1) = het_rates(j,ihet_n2o5)
+      het_rates(j,ihet_n2o5_prod2) = 0.0e0
+    END IF
+  END DO
+END IF
+
 ! Yao: Explicitly zero out N2O5 rates for stratospheric points to ensure
 !      tropospheric N2O5 reactions do not occur in stratosphere
 !      HO2 reactions are allowed in stratosphere
 WHERE (stratflag)
   het_rates(:,ihet_n2o5) = 0.0e0
   het_rates(:,ihet_n2o5_ssa) = 0.0e0
+  het_rates(:,ihet_n2o5_prod1) = 0.0e0
+  het_rates(:,ihet_n2o5_prod2) = 0.0e0
 END WHERE
 
 ! Limit heterogeneous reactions on sea-salt aerosol

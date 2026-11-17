@@ -8990,8 +8990,8 @@ asad_flux_defn('RXN',50992,'H',.FALSE.,0,4,                                    &
 ['N2O5      ','H2O       '],                            & ! PSC N2O5-H2O H04
 ['HONO2     ','HONO2     ','          ','          ']),                        &
 asad_flux_defn('RXN',50993,'H',.FALSE.,0,3,                                    &
-['N2O5      ','          '],                            & ! Trophet H17
-['HONO2     ','          ','          ','          ']),                        &
+['N2O5      ','          '],                            & ! Trophet H31
+['NULL3     ','          ','          ','          ']),                        &
 asad_flux_defn('RXN',50994,'H',.FALSE.,0,3,                                    &
 ['HO2       ','          '],                            & ! Trophet H18
 ['H2O2      ','          ','          ','          '])                         &

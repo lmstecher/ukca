@@ -123,6 +123,8 @@ USE ukca_fieldname_mod, ONLY: maxlen_fieldname, is_mode_ntp,                   &
   fldname_het_hno3,                                                            &
   fldname_het_ho2,                                                             &
   fldname_het_n2o5,                                                            &
+  fldname_het_n2o5_prod1,                                                      &
+  fldname_het_n2o5_prod2,                                                      &
   fldname_TOLP1,                                                               &
   fldname_HOIPO2,                                                              &
   fldname_HOMVKO2,                                                             &
@@ -222,7 +224,7 @@ PUBLIC ntp_init, ukca_get_ntp_varlist, ntp_copy_in_1d, ntp_copy_in_3d,         &
 ! The size of the all_ntp array is defined here.
 ! If adding or removing entries remember to change
 ! the size of dim_ntp
-INTEGER, PARAMETER, PUBLIC :: dim_ntp = 144 !--LS +7
+INTEGER, PARAMETER, PUBLIC :: dim_ntp = 146 !--LS +9
 
 ! Type used to hold all information for each non-transported prognostic.
 ! data_3d, l_required, name
@@ -467,6 +469,12 @@ CALL add_ntp_item(varname=fldname_het_ho2)
 
 ! Heterogeneous loss rate of N2O5
 CALL add_ntp_item(varname=fldname_het_n2o5)
+
+! Heterogeneous production rate of N2O5 -> 2 HNO3
+CALL add_ntp_item(varname=fldname_het_n2o5_prod1)
+
+! Heterogeneous production rate of N2O5 + HCl -> HNO3 + ClNO2
+CALL add_ntp_item(varname=fldname_het_n2o5_prod2)
 
 ! TOLP1
 CALL add_ntp_item(varname=fldname_TOLP1)
@@ -945,7 +953,8 @@ ELSE
     ! is true
   CASE (fldname_het_hno3, fldname_het_clono2, fldname_het_clno2,               &
         fldname_het_hocl, fldname_het_brono2,                                  &
-        fldname_het_hobr, fldname_het_n2o5_ssa)
+        fldname_het_hobr, fldname_het_n2o5_ssa,                                &
+        fldname_het_n2o5_prod1, fldname_het_n2o5_prod2)
     ntp_req = ukca_config%l_ukca_trophet_ssa
 
     ! O1D and O3P - special case, used by both NR and BE schemes

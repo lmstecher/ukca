@@ -2681,7 +2681,7 @@ IF (do_aerosol) THEN
        wetox_in_aer,                                                           &
        all_ntp,                                                                &
        nseg, nbox_s, ncol_s, lbase, stride_seg,                                &
-       L_stratosphere                                                          &
+       L_stratosphere, grid_volume                                             &
        )
 
 #if !defined(LFRIC)
