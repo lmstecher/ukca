@@ -261,7 +261,8 @@ USE ukca_setup_indices, ONLY: ntraer, nbudaer, mh2o2f, mh2so4,                 &
                               nmasagedmpintr63, nmasagedmpintr74
 
 USE ukca_trop_hetchem_mod, ONLY: ukca_trop_hetchem,                            &
-                                 ihet_n2o5, ihet_ho2_ho2, ihet_hno3_ssa,       &
+                                 ihet_n2o5, ihet_ho2_ho2,                      &
+                                 ihet_hno3_ssa, ihet_n2o5_ssa,                 &
                                  ihet_clono2_ssa, ihet_clno2_ssa,              &
                                  ihet_hocl_ssa, ihet_brono2_ssa,               &
                                  ihet_brno2_ssa, ihet_hobr_ssa
@@ -402,7 +403,7 @@ INTEGER :: tid_omp        ! thread id for parallel region
 
 REAL :: a3d_tmp(row_length, rows, model_levels) ! temporary 3D array re-used
 
-INTEGER, PARAMETER :: nhet = 9 !--LS +7
+INTEGER, PARAMETER :: nhet = 10 !--LS +8
 ! Number of heterogeneous reaction rates
 
 INTEGER, PARAMETER :: nmts = 1
@@ -2456,6 +2457,12 @@ DO ik = 1, nseg
       ! HNO3 -> HCl
       CALL select_array_segment(nbs, 1,  ihet_hno3_ssa, i_start, i_end)
       i = name2ntpindex('het_hno3  ')
+      CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,                      &
+                      seg_het_rates(i_start:i_end), all_ntp(i)%data_3d(1, 1, 1))
+
+      ! N2O5 -> phi * ClNO2 + (1 - phi) * 2 * HNO3
+      CALL select_array_segment(nbs, 1,  ihet_n2o5_ssa, i_start, i_end)
+      i = name2ntpindex('het_n2o5_ssa')
       CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,                      &
                       seg_het_rates(i_start:i_end), all_ntp(i)%data_3d(1, 1, 1))
 

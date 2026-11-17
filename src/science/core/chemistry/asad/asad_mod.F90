@@ -343,19 +343,21 @@ INTEGER :: in2o5_h                         ! Index for N2O5 => HONO2 heterog.
 INTEGER :: iho2_h                          ! Index for HO2 + HO2 => H2O2
                                            ! heterogeneous reaction
 INTEGER :: ihno3_h                         ! Index for HNO3 => HCl heterog.
-                                           ! reaction
+                                           ! reaction on sea-salt
+INTEGER :: in2o5_ssa_h                     ! Index for N2O5 => phi*ClNO2 + (1 - phi)*2*HONO2
+                                           ! heterog. reaction on sea-salt
 INTEGER :: iclono2_h                       ! Index for ClONO2 => Cl2 heterog.
-                                           ! reaction
+                                           ! reaction on sea-salt
 INTEGER :: iclno2_h                        ! Index for ClNO2 => Cl2 heterog.
-                                           ! reaction
+                                           ! reaction on sea-salt
 INTEGER :: ihocl_h                         ! Index for HOCl => Cl2 heterog.
-                                           ! reaction
+                                           ! reaction on sea-salt
 INTEGER :: ibrono2_h                       ! Index for BrONO2 => 0.35 BrCl + 0.325 Br2
-                                           ! heterog. reaction
+                                           ! heterog. reaction on sea-salt
 INTEGER :: ibrno2_h                        ! Index for BrNO2 => 0.35 BrCl + 0.325 Br2
-                                           ! heterog. reaction
+                                           ! heterog. reaction on sea-salt
 INTEGER :: ihobr_h                         ! Index for HOBr => 0.35 BrCl + 0.325 Br2
-                                           ! heterog. reaction
+                                           ! heterog. reaction on sea-salt
 INTEGER :: jsro2                           ! Index for summed RO2 concentration
 
 LOGICAL :: ljacx

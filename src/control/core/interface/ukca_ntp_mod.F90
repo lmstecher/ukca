@@ -120,6 +120,7 @@ USE ukca_fieldname_mod, ONLY: maxlen_fieldname, is_mode_ntp,                   &
   fldname_het_clono2,                                                          &
   fldname_het_hobr,                                                            &
   fldname_het_hocl,                                                            &
+  fldname_het_n2o5_ssa,                                                        &
   fldname_het_hno3,                                                            &
   fldname_het_ho2,                                                             &
   fldname_het_n2o5,                                                            &
@@ -222,7 +223,7 @@ PUBLIC ntp_init, ukca_get_ntp_varlist, ntp_copy_in_1d, ntp_copy_in_3d,         &
 ! The size of the all_ntp array is defined here.
 ! If adding or removing entries remember to change
 ! the size of dim_ntp
-INTEGER, PARAMETER, PUBLIC :: dim_ntp = 144 !--LS +7
+INTEGER, PARAMETER, PUBLIC :: dim_ntp = 145 !--LS +8
 
 ! Type used to hold all information for each non-transported prognostic.
 ! data_3d, l_required, name
@@ -458,6 +459,9 @@ CALL add_ntp_item(varname=fldname_het_clno2)
 
 ! Heterogeneous loss rate of HOCl on sea-salt aerosol
 CALL add_ntp_item(varname=fldname_het_hocl)
+
+! Heterogeneous loss rate of N2O5 on sea-salt aerosol
+CALL add_ntp_item(varname=fldname_het_n2o5_ssa)
 
 ! Heterogeneous loss rate of HNO3 on sea-salt aerosol
 CALL add_ntp_item(varname=fldname_het_hno3)
@@ -945,7 +949,7 @@ ELSE
     ! is true
   CASE (fldname_het_hno3, fldname_het_clono2, fldname_het_clno2,               &
         fldname_het_hocl, fldname_het_brono2, fldname_het_brno2,               &
-        fldname_het_hobr)
+        fldname_het_hobr, fldname_het_n2o5_ssa)
     ntp_req = ukca_config%l_ukca_trophet_ssa
 
     ! O1D and O3P - special case, used by both NR and BE schemes

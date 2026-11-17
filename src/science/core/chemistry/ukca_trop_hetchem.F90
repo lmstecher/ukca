@@ -107,6 +107,9 @@ INTEGER, PARAMETER, PUBLIC :: ihet_brono2_ssa = 7
 INTEGER, PARAMETER, PUBLIC :: ihet_brno2_ssa = 8
 ! 9. Index for reaction of HOCl on sea-salt aerosol
 INTEGER, PARAMETER, PUBLIC :: ihet_hobr_ssa = 9
+! 10. Index for reaction of N2O5 on sea-salt aerosol
+! Additional chlorine-releasing branch 
+INTEGER, PARAMETER, PUBLIC :: ihet_n2o5_ssa = 10
 
 INTEGER    :: errcode            ! Error code
 
@@ -162,6 +165,8 @@ REAL    :: frac_vol(nbox,nmodes,glomap_variables%ncp)
 REAL    :: mode_gamma(nbox,nhet,nmodes) ! Weighted gammas for each mode
 REAL    :: mode_rate(nbox,nhet,nmodes)  ! First order loss rate coefficient
 REAL    :: total_sa(nbox)               ! Total aerosol surface area
+
+REAL    :: mode_rate_dummy(nbox)        ! Dummy variable to store mode_rate
 
 CHARACTER(LEN=errormessagelength) :: cmessage           ! Error message
 
@@ -240,6 +245,8 @@ molec_weight(ihet_hocl_ssa)   = m_hocl
 molec_weight(ihet_brono2_ssa) = m_brono2
 molec_weight(ihet_brno2_ssa)  = m_brno2
 molec_weight(ihet_hobr_ssa)   = m_hobr
+molec_weight(ihet_n2o5_ssa)   = m_n2o5
+
 IF (ANY(molec_weight > 1.0e5)) THEN
   cmessage = ' Molecular weights not defined for all cases'
   errcode = 1
@@ -339,6 +346,16 @@ DO i=1,nhet
   ELSE IF ( i == ihet_hobr_ssa ) THEN
     ! Only sea-salt component
     sticking_cf(:,i,cp_cl) = cal_hobr(cp_cl, nbox)
+    IF (PrintStatus >= PrStatus_Diag) THEN
+      WRITE(umMessage,'(2I0,3E15.6)') i,cp_cl,MAXVAL(sticking_cf(:,i,cp_cl)), &
+           MINVAL(sticking_cf(:,i,cp_cl)),                                    &
+           SUM(sticking_cf(:,i,cp_cl))/SIZE(sticking_cf(:,i,cp_cl))
+      CALL umPrint(umMessage,src='ukca_trop_hetchem')
+    END IF
+  ELSE IF ( i == ihet_n2o5_ssa ) THEN
+    ! Only sea-salt component
+    ! Same caclulation of gamma as ihet_n2o5 on sea-salt aerosol
+    sticking_cf(:,i,cp_cl) = cal_n2o5(cp_cl, nbox, temp(:), rh(:))
     IF (PrintStatus >= PrStatus_Diag) THEN
       WRITE(umMessage,'(2I0,3E15.6)') i,cp_cl,MAXVAL(sticking_cf(:,i,cp_cl)), &
            MINVAL(sticking_cf(:,i,cp_cl)),                                    &
@@ -448,6 +465,7 @@ IF (PrintStatus >= PrStatus_Diag) THEN
   END IF ! l_ukca_trophet_ssa
 END IF
 
+
 ! ===========================================================
 ! 3. Calculate first order rate coefficients for each mode
 ! ===========================================================
@@ -463,7 +481,7 @@ DO i=1,nhet
       IF ( i == ihet_hno3_ssa .OR. i == ihet_clono2_ssa .OR.                   &
            i == ihet_clno2_ssa .OR. i == ihet_hocl_ssa .OR.                    &
            i == ihet_brono2_ssa .OR. i == ihet_brno2_ssa .OR.                  &
-           i == ihet_hobr_ssa) THEN
+           i == ihet_hobr_ssa .OR. i == ihet_n2o5_ssa) THEN
         ! Only calculate if additional het. reactions switched on
         IF (ukca_config%l_ukca_trophet_ssa) THEN
           ! Only do for modes with sea-salt aerosol
@@ -495,6 +513,36 @@ DO i=1,nhet
   END DO
 END DO
 
+
+! Remove sea-salt component from reaction rate of N2O5 uptake
+! if additional branch of N2O5 uptake on sea-salt aerosol is active
+! (trophet_ssa = True) to avoid double counting.
+! k_n2o5 = k_tot - k_SSA
+! Note: This is not the same as setting gamma to zero for the sea-salt component
+! in cal_n2o5, but this approach ensures that k_tot is the same for either
+! 1. trophet_ssa switched off
+! 2. trophet_ssa switched on, but yield of ClNO2 branch set zero.
+IF (ukca_config%l_ukca_trophet_ssa) THEN
+  IF (PrintStatus >= PrStatus_Diag) THEN
+    CALL umPrint( 'Excluded sea-salt from N2O5 uptake - updated mode_rate:')
+  END IF
+  DO imode=1,nmodes
+    IF (mode(imode)) THEN
+      IF ((imode == mode_acc_sol) .OR. (imode == mode_cor_sol)) THEN
+        mode_rate_dummy(:) = mode_rate(:,ihet_n2O5,imode) - mode_rate(:,ihet_n2O5_ssa,imode)
+        mode_rate(:,ihet_n2O5,imode) = MAX(0.0, mode_rate_dummy(:))
+      END IF
+
+      IF (PrintStatus >= PrStatus_Diag) THEN
+        WRITE(umMessage,'(I0,3E15.6)')                                         &
+            imode,MAXVAL(mode_rate(:,ihet_n2O5,imode)),                        &
+            MINVAL(mode_rate(:,ihet_n2O5,imode)),                              &
+            SUM(mode_rate(:,ihet_n2O5,imode))/SIZE(mode_rate(:,ihet_n2O5,imode))
+        CALL umPrint(umMessage,src='ukca_trop_hetchem')
+      END IF
+    END IF
+  END DO
+END IF
 ! =====================================================
 ! 4. Calc average rate for the box by adding mode rates
 ! =====================================================
@@ -523,6 +571,7 @@ END DO
 !      HO2 reactions are allowed in stratosphere
 WHERE (stratflag)
   het_rates(:,ihet_n2o5) = 0.0e0
+  het_rates(:,ihet_n2o5_ssa) = 0.0e0
 END WHERE
 
 IF (PrintStatus >= PrStatus_Diag) THEN
@@ -572,7 +621,11 @@ IF (PrintStatus >= PrStatus_Diag) THEN
                        MINVAL(het_rates(:,9)),                                 &
                        SUM(het_rates(:,9))/SIZE(het_rates(:,9))
   CALL umPrint(umMessage,src='ukca_trop_hetchem')
-
+  WRITE(umMessage,'(A,3E15.6)')                                                &
+                     'rc_n2o5_ssa:  ',MAXVAL(het_rates(:,10)),                 &
+                       MINVAL(het_rates(:,10)),                                &
+                       SUM(het_rates(:,10))/SIZE(het_rates(:,10))
+  CALL umPrint(umMessage,src='ukca_trop_hetchem')
 END IF
 
 IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
