@@ -222,15 +222,15 @@ IF (firstcall) THEN
     CASE ('HCl       ')
       ! HCl is not conserved when het reactions on sea salt aerosol
       ! are active, do not include
-      IF ( .NOT. ukca_config%l_ukca_trophet_ssa ) THEN
-        ncl_tracers = ncl_tracers + 1
-        cl_tracers(ncl_tracers) = m
-        c_cl_tracers(ncl_tracers) = c_hcl
-        nh_tracers = nh_tracers + 1
-        h_tracers(nh_tracers) = m
-        c_h_tracers(nh_tracers) = c_hcl
-        do_not_change(nh_tracers) = .TRUE.
-      END IF
+      !!IF ( .NOT. ukca_config%l_ukca_trophet_ssa ) THEN
+      ncl_tracers = ncl_tracers + 1
+      cl_tracers(ncl_tracers) = m
+      c_cl_tracers(ncl_tracers) = c_hcl
+      nh_tracers = nh_tracers + 1
+      h_tracers(nh_tracers) = m
+      c_h_tracers(nh_tracers) = c_hcl
+      do_not_change(nh_tracers) = .TRUE.
+      !!END IF
     CASE ('HOCl      ')
       ncl_tracers = ncl_tracers + 1
       cl_tracers(ncl_tracers) = m
