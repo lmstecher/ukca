@@ -260,7 +260,7 @@ USE ukca_setup_indices, ONLY: ntraer, nbudaer, mh2o2f, mh2so4,                 &
                               nmasagedmpintr63, nmasagedmpintr74
 
 USE ukca_trop_hetchem_mod, ONLY: ukca_trop_hetchem,                            &
-                                 ihet_n2o5, ihet_ho2_ho2
+                                 ihet_n2o5, ihet_ho2_ho2, ihet_hno3_ssa
 
 USE ukca_fieldname_mod, ONLY: maxlen_fieldname
 USE ukca_environment_fields_mod, ONLY: lscat_zhang
@@ -395,7 +395,7 @@ INTEGER :: tid_omp        ! thread id for parallel region
 
 REAL :: a3d_tmp(row_length, rows, model_levels) ! temporary 3D array re-used
 
-INTEGER, PARAMETER :: nhet = 2
+INTEGER, PARAMETER :: nhet = 3 !--LS +1
 ! Number of heterogeneous reaction rates
 
 INTEGER, PARAMETER :: nmts = 1
@@ -706,6 +706,8 @@ REAL :: seg_vconc(nbox * nmodes)
 REAL :: seg_vfac(nbox)
 ! Geometric mean wet diameter of particles in each mode (m)
 REAL :: seg_wetdp(nbox * nmodes)
+! Yao fix trop_hetchem bug, the wet radius is used in the trop_hetchem module
+REAL :: seg_wetrp(nbox * nmodes)
 ! Geometric mean wet volume of particles in each mode (m^3)
 REAL :: seg_wvol(nbox * nmodes)
 ! Background conc. of H2O2 (molecules per cc)
@@ -1372,8 +1374,8 @@ END IF
 !$OMP             seg_rhopar, seg_s, seg_s0, seg_s0_dot_condensable,           &
 !$OMP             seg_sarea, seg_seaice, seg_sm, seg_surtp, seg_t,             &
 !$OMP             seg_tr_rs, seg_tsqrt, seg_ustr, seg_v1d_tmp, seg_vba,        &
-!$OMP             seg_vconc, seg_vfac, seg_wetdp, seg_wvol, seg_zh2o2,         &
-!$OMP             seg_zho2, seg_znotg, seg_zo3,                                &
+!$OMP             seg_vconc, seg_vfac, seg_wetdp, seg_wetrp, seg_wvol,         &
+!$OMP             seg_zh2o2, seg_zho2, seg_znotg, seg_zo3,                     &
 !$OMP             y)
 
 ! dealing with non-uniform segments
@@ -2282,6 +2284,9 @@ DO ik = 1, nseg
         ! So multiply by 1.0e+4 to convert from m^2 / cm^3 to cm^2 / cm^3
         seg_sarea(jl2) = pi * 1.0e+4 * seg_nd(jl2) * (seg_wetdp(jl2)**2) *     &
                          y(imode)
+        ! Yao calculate the wet radius for the trop_hetchem module
+        ! multiply by 100.0 to convert wet radius from m to cm
+        seg_wetrp(jl2) = seg_wetdp(jl2) * 0.5 * 100.0
       END DO
     END IF     ! mode(imode)
   END DO       ! imode = 1, nmodes
@@ -2415,8 +2420,11 @@ DO ik = 1, nseg
 
   ! Calculate heterogeneous rate coeffs for tropospheric chemistry
   IF (ukca_config%l_ukca_trophet) THEN
+
+    ! Yao change the input from wetdp to wetrp as the trop_hetchem needs wet radius
     CALL ukca_trop_hetchem(nbs,nhet, seg_t,seg_rh, seg_aird,                   &
-                           seg_pvol, seg_wetdp, seg_sarea, seg_het_rates)
+                           seg_pvol, seg_wetrp, seg_sarea, seg_het_rates)
+ 
     ! Now copy the het_rates into the all_ntp array
     CALL select_array_segment(nbs, 1,  ihet_n2o5, i_start, i_end)
     i = name2ntpindex('het_n2o5  ')
@@ -2426,7 +2434,15 @@ DO ik = 1, nseg
     i = name2ntpindex('het_ho2   ')
     CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,                      &
                     seg_het_rates(i_start:i_end), all_ntp(i)%data_3d(1, 1, 1))
-  END IF
+
+    !--LS Copy het_rates of additional reactions on SSA
+    IF (ukca_config%l_ukca_trophet_ssa) THEN
+      CALL select_array_segment(nbs, 1,  ihet_hno3_ssa, i_start, i_end)
+      i = name2ntpindex('het_hno3  ')
+      CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,                      &
+                      seg_het_rates(i_start:i_end), all_ntp(i)%data_3d(1, 1, 1))
+    END IF
+  END IF 
 
   ! Copy MODE diagnostics from BUD_AER_MAS to BUD_AER_MAS1D
   ! and convert all budget variables to be in kg/DTC

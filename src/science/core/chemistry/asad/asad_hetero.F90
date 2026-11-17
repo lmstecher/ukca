@@ -48,7 +48,7 @@ SUBROUTINE asad_hetero(n_points, cld_f, cld_l, rc_het, H_plus_1d_arr)
 
 USE asad_findreaction_mod, ONLY: asad_findreaction
 USE asad_mod,        ONLY: t, p, tnd, rk, ih_o3, ih_h2o2, ih_so2,              &
-                           ih_hno3, ihso3_h2o2, iho2_h, in2o5_h,               &
+                           ih_hno3, ihso3_h2o2, iho2_h, in2o5_h, ihno3_h,      &
                            iso3_o3, ihso3_o3, ih2o2_oh,                        &
                            ihno3_oh, spb, sph, nbrkx, nhrkx,                   &
                            jpspb, jpsph, jpeq, ih_o3_const,                    &
@@ -75,7 +75,7 @@ INTEGER, INTENT(IN) :: n_points         ! No of spatial points
 
 REAL, INTENT(IN) :: cld_f(n_points)     ! Cloud fraction
 REAL, INTENT(IN) :: cld_l(n_points)     ! Cloud liquid water (kg/kg)
-REAL, INTENT(IN) :: rc_het(n_points,2)  ! Heterog. Chem. Rates (tropospheric)
+REAL, INTENT(IN) :: rc_het(n_points,3)  ! Heterog. Chem. Rates (tropospheric) !--LS +1
 ! 1-D pH array to be used in asad_hetero
 REAL, INTENT(IN) :: H_plus_1d_arr(n_points)
 
@@ -170,6 +170,7 @@ IF (first_pass) THEN
     ihno3_oh   = 0
     in2o5_h    = 0
     iho2_h     = 0
+    ihno3_h    = 0
 
 
     IF (ukca_config%l_ukca_nr_aqchem .OR. ukca_config%l_ukca_offline_be) THEN
@@ -240,6 +241,22 @@ IF (first_pass) THEN
         CALL ereport('ASAD_HETERO',icode,cmessage)
       END IF   ! iho3_h=0 etc
 
+      ! --LS add heterogenous reactions on sea-salt aerosol
+      IF (ukca_config%l_ukca_trophet_ssa) THEN
+         prods = ['HCl       ','          ']
+         ihno3_h = asad_findreaction( 'HONO2     ', '          ',                 &
+                               prods, 2, sph, nhrkx, jphk+1, jpsph )
+         
+         IF (ihno3_h == 0) THEN
+            WRITE(umMessage,'(A9,I5)') 'ihno3_h: ',ihno3_h
+            CALL umPrint(umMessage,src='asad_hetero')
+            cmessage=' Hetereogenous chemistry on sea-salt aerosol is flagged,'//          &
+                 ' but equations not found - see output'
+            icode = 1
+            CALL ereport('ASAD_HETERO',icode,cmessage)
+         END IF ! ihno3_h=0
+      END IF ! l_ukca_trophet_ssa
+      
     END IF      ! l_ukca_trophet
 
     first = .FALSE.
@@ -334,6 +351,13 @@ IF (ukca_config%l_ukca_trophet) THEN
 ELSE
   IF (in2o5_h > 0) rk(:,in2o5_h) = 0.0
   IF (iho2_h > 0)  rk(:,iho2_h) = 0.0
+END IF
+
+IF (ukca_config%l_ukca_trophet_ssa) THEN
+  ! HNO3 => HCl (heterogeneous)
+  rk(:,ihno3_h) = rc_het(:,3)
+ELSE
+  IF (ihno3_h > 0) rk(:,ihno3_h) = 0.0
 END IF
 
 IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)

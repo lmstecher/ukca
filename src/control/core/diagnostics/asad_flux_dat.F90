@@ -8765,6 +8765,16 @@ asad_flux_defn('DEP',50155,'W',.TRUE.,0,1,                                     &
 ['SO2       ','          '],                                                   &
 ['          ','          ','          ','          '])                         &
 ]
+!
+! LS add additional heterogeneous reaction rates on sea-salt
+! i_ukca_chem_version=121
+TYPE(asad_flux_defn), PARAMETER, PUBLIC ::                                     &
+                         asad_trophet_ssa(1) = [                               &
+!Type'H' need +1 extra surface species in the count of species
+asad_flux_defn('RXN',50350,'H',.FALSE.,0,3,                                    &
+['HONO2     ','          '],                                                   &
+['HCl       ','          ','          ','          '])                         &
+]
 
 ! DEST
 ! Heterogeneous reactions in the stratospehere and PSC1 and PSC2
@@ -8846,7 +8856,6 @@ asad_flux_defn('DEP',50473,'W',.FALSE.,0,1,                                    &
 ['BrCl      ','          '],                                                   &
 ['          ','          ','          ','          '])                         &
 ]
-
 
 ! DEST
 ! Halocarbon dry deposition
@@ -9030,6 +9039,7 @@ TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_strat_het_fluxes(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_halocarbon_wetdep(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_halocarbon_drydep(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_halocarbon_rxn_fluxes(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_trophet_ssa(:)
 
 INTEGER :: p1                   ! start position in asad_chemical_fluxes array
 INTEGER :: p2                   ! end position in asad_chemical_fluxes array
@@ -9199,11 +9209,18 @@ IF (ukca_config%l_ukca_strattrop .OR. ukca_config%l_ukca_deststrattrop) THEN
     aa_ch4_drydep = asad_ch4_drydep
   END IF
   ! aa_ch4_ste
-  IF (ukca_config%l_ukca_emsdrvn_ch4) THEN
-    ALLOCATE(aa_ch4_ste(SIZE(asad_ch4_ste)))
-    aa_ch4_ste = asad_ch4_ste
+  !IF (ukca_config%l_ukca_emsdrvn_ch4) THEN
+  ALLOCATE(aa_ch4_ste(SIZE(asad_ch4_ste)))
+  aa_ch4_ste = asad_ch4_ste
+  !END IF
+  ! aa_trophet_ssa
+  IF (ukca_config%i_ukca_chem_version >= ichem_version_121) THEN
+    IF (ukca_config%l_ukca_trophet_ssa) THEN
+      ALLOCATE(aa_trophet_ssa(SIZE(asad_trophet_ssa)))
+      aa_trophet_ssa = asad_trophet_ssa
+    END IF
   END IF
-
+ 
   ! DEST fluxes
   IF (ukca_config%l_ukca_deststrattrop) THEN
     ! aa_dest_strat_het_fluxes
@@ -9510,6 +9527,9 @@ IF (ALLOCATED(aa_dest_halocarbon_drydep))                                      &
    n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_halocarbon_drydep)
 IF (ALLOCATED(aa_dest_halocarbon_rxn_fluxes))                                  &
    n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_halocarbon_rxn_fluxes)
+IF (ALLOCATED(aa_trophet_ssa))                                                 &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_trophet_ssa)
+
 ALLOCATE(asad_chemical_fluxes(n_chemical_fluxes))
 
 ! Initialise for checking
@@ -9652,6 +9672,7 @@ IF (ALLOCATED(aa_ch4_ste)) THEN
   asad_chemical_fluxes(p1:p2) = aa_ch4_ste(:)
   p1 = p2 + 1
 END IF
+
 IF (ALLOCATED(aa_dest_strat_het_fluxes)) THEN
   p2 = p1 + SIZE(aa_dest_strat_het_fluxes) - 1
   asad_chemical_fluxes(p1:p2) = aa_dest_strat_het_fluxes(:)
@@ -9670,6 +9691,11 @@ END IF
 IF (ALLOCATED(aa_dest_halocarbon_rxn_fluxes)) THEN
   p2 = p1 + SIZE(aa_dest_halocarbon_rxn_fluxes) - 1
   asad_chemical_fluxes(p1:p2) = aa_dest_halocarbon_rxn_fluxes(:)
+  p1 = p2 + 1
+END IF
+IF (ALLOCATED(aa_trophet_ssa)) THEN
+  p2 = p1 + SIZE(aa_trophet_ssa) - 1
+  asad_chemical_fluxes(p1:p2) = aa_trophet_ssa(:)
   p1 = p2 + 1
 END IF
 
@@ -9725,6 +9751,7 @@ IF (printstatus > PrStatus_Normal) THEN
 END IF
 
 ! Deallocate the generic arrays
+IF (ALLOCATED(aa_trophet_ssa))           DEALLOCATE(aa_trophet_ssa)
 IF (ALLOCATED(aa_ch4_ste))               DEALLOCATE(aa_ch4_ste)
 IF (ALLOCATED(aa_ch4_drydep))            DEALLOCATE(aa_ch4_drydep)
 IF (ALLOCATED(aa_ch4_budget_loss))       DEALLOCATE(aa_ch4_budget_loss)

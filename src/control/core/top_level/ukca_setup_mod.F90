@@ -178,6 +178,9 @@ SUBROUTINE ukca_setup(error_code,                                              &
                       l_ukca_limit_nat,                                        &
                       l_ukca_sa_clim,                                          &
                       l_ukca_trophet,                                          &
+                      ! !--LS
+                      l_ukca_trophet_ssa,                                      &
+                      ! !--LS
                       l_ukca_classic_hetchem,                                  &
                       l_use_photolysis,                                        &
                       l_ukca_ibvoc,                                            &
@@ -519,6 +522,9 @@ LOGICAL, OPTIONAL, INTENT(IN) :: l_ukca_het_psc
 LOGICAL, OPTIONAL, INTENT(IN) :: l_ukca_limit_nat
 LOGICAL, OPTIONAL, INTENT(IN) :: l_ukca_sa_clim
 LOGICAL, OPTIONAL, INTENT(IN) :: l_ukca_trophet
+! !--LS
+LOGICAL, OPTIONAL, INTENT(IN) :: l_ukca_trophet_ssa
+! !--LS
 LOGICAL, OPTIONAL, INTENT(IN) :: l_ukca_classic_hetchem
 LOGICAL, OPTIONAL, INTENT(IN) :: l_use_photolysis
 LOGICAL, OPTIONAL, INTENT(IN) :: l_ukca_ibvoc
@@ -1001,6 +1007,9 @@ IF (ukca_config%i_ukca_chem /= i_ukca_chem_off) THEN
 
   IF (PRESENT(l_ukca_het_psc)) ukca_config%l_ukca_het_psc = l_ukca_het_psc
   IF (PRESENT(l_ukca_trophet)) ukca_config%l_ukca_trophet = l_ukca_trophet
+  ! !--LS
+  IF (PRESENT(l_ukca_trophet)) ukca_config%l_ukca_trophet_ssa = l_ukca_trophet_ssa
+  ! !--LS
   IF (PRESENT(l_ukca_classic_hetchem))                                         &
     ukca_config%l_ukca_classic_hetchem = l_ukca_classic_hetchem
 

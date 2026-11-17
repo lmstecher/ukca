@@ -25,6 +25,9 @@
 !    * cal_ho2:    Function to compute the gamma sticking factor for
 !                  the HO2 self reaction.
 !
+!    * cal_hno3:   Function to compute gamma sticking factor for
+!                  HNO3 uptake on sea-salt aerosol
+!
 !    * cal_loss1k: Function to calculate the first order loss rate of
 !                  species on wet aerosol surface.
 !
@@ -45,11 +48,12 @@
 MODULE ukca_trop_hetchem_mod
 
 USE ukca_config_constants_mod, ONLY: rmol, avogadro
-USE ukca_constants,       ONLY: pi, m_ho2, m_n2o5, m_air
+USE ukca_constants,       ONLY: pi, m_ho2, m_n2o5, m_hno3, m_air
 
 USE ukca_mode_setup,      ONLY: nmodes,                                        &
                                 cp_su, cp_bc, cp_oc, cp_cl,                    &
-                                cp_du, cp_so, cp_no3, cp_nh4, cp_nn
+                                cp_du, cp_so, cp_no3, cp_nh4, cp_nn,           &
+                                mode_acc_sol, mode_cor_sol
 
 USE ukca_config_specification_mod, ONLY: ukca_config, glomap_variables
 USE yomhook,              ONLY: lhook, dr_hook
@@ -69,6 +73,8 @@ PUBLIC :: ukca_trop_hetchem, cal_n2o5, cal_loss1k
 INTEGER, PARAMETER, PUBLIC :: ihet_n2o5    = 1
 ! 2. Index for self reaction of HO2 on surfaces
 INTEGER, PARAMETER, PUBLIC :: ihet_ho2_ho2 = 2
+! 3. Index for reaction of HNO3 on sea-salt aerosol
+INTEGER, PARAMETER, PUBLIC :: ihet_hno3_ssa = 3
 
 INTEGER    :: errcode            ! Error code
 
@@ -92,7 +98,7 @@ REAL, INTENT(IN)    :: aird(nbox)
 REAL, INTENT(IN)    :: pvol(nbox,nmodes,glomap_variables%ncp)
 ! .. Partial volume of soluble components as fraction of
 ! .. solution volume according to fraction of total mass (including water)
-REAL, INTENT(IN)    :: wetdp(nbox,nmodes)   ! Mean wet radius for the mode [m]
+REAL, INTENT(IN)    :: wetdp(nbox,nmodes)   ! Mean wet radius for the mode [cm]
 REAL, INTENT(IN)    :: sarea(nbox,nmodes)   ! Surface area concentn. [cm^2/cm^3]
 REAL, INTENT(OUT)   :: het_rates(nbox,nhet) ! rate coefficients
 
@@ -108,6 +114,7 @@ INTEGER, POINTER :: ncp
 INTEGER :: i                            ! Loop variable
 INTEGER :: imode                        ! mode loop counter
 INTEGER :: icp                          ! component loop counter
+INTEGER :: idx                          ! Index for arrays with sea-salt modes only
 
 REAL    :: molec_weight(nhet)           ! Molecular weights of species
 
@@ -130,6 +137,12 @@ INTEGER(KIND=jpim), PARAMETER :: zhook_out = 1
 REAL(KIND=jprb)               :: zhook_handle
 
 CHARACTER(LEN=*), PARAMETER :: RoutineName='UKCA_TROP_HETCHEM'
+
+! Heterogeneous ractions on sea-salt aerosol
+! Number of modes containing sea-salt
+INTEGER, PARAMETER :: nssmodes = 2 ! # of sea-salt modes
+! surface area concentration of sea-salt aerosol
+REAL :: sarea_ssa(nbox,nssmodes)
 
 IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
 
@@ -187,6 +200,7 @@ END IF
 molec_weight(:) = 9.0e5
 molec_weight(ihet_n2o5)    = m_n2o5
 molec_weight(ihet_ho2_ho2) = m_ho2
+molec_weight(ihet_hno3_ssa) = m_hno3
 IF (ANY(molec_weight > 1.0e5)) THEN
   cmessage = ' Molecular weights not defined for all cases'
   errcode = 1
@@ -228,6 +242,16 @@ DO i=1,nhet
         END IF
       END IF
     END DO
+  !--LS additional het. reactions on sea-salt aerosol
+  ELSE IF ( i == ihet_hno3_ssa ) THEN
+    ! Only sea-salt component
+    sticking_cf(:,i,cp_cl) = cal_hno3(cp_cl, nbox, temp(:), rh(:))
+    IF (PrintStatus >= PrStatus_Diag) THEN
+      WRITE(umMessage,'(2I0,3E15.6)') i,cp_cl,MAXVAL(sticking_cf(:,i,cp_cl)), &
+           MINVAL(sticking_cf(:,i,cp_cl)),                                    &
+           SUM(sticking_cf(:,i,cp_cl))/SIZE(sticking_cf(:,i,cp_cl))
+      CALL umPrint(umMessage,src='ukca_trop_hetchem')
+   END IF
   ELSE
     cmessage = ' Error in calculating sticking_cf'
     errcode = 1
@@ -264,6 +288,11 @@ DO imode=1,nmodes
   IF (mode(imode)) THEN
     DO icp=1,ncp
       IF ( (component(imode,icp)) .AND. (icp /= cp_nh4) ) THEN
+        ! error trap for zero totals volumes to prevent NaN in frac_vol
+ 	WHERE (total_vol(:,imode) <= 0.0)
+ 	      total_vol(:,imode) = 1e-60
+        END WHERE
+
         frac_vol(:,imode,icp) = pvol(:,imode,icp) /                            &
                                      total_vol(:,imode)
         IF (PrintStatus >= PrStatus_Diag) THEN
@@ -297,6 +326,31 @@ END DO  ! end loop over nhet
 
 ! So now we have mode_gamma(nbox,nhet,nmodes)
 
+! Calculate surface area concentration of sea-salt aerosol scaled by fractional volume
+DO imode = mode_acc_sol, mode_cor_sol
+  IF (mode(imode)) THEN
+    ! Index for arrays with sea-salt modes only
+    idx=imode-mode_acc_sol+1
+    sarea_ssa(:,idx) = frac_vol(:,imode,cp_cl) * sarea(:,imode)
+  END IF
+END DO
+
+IF (PrintStatus >= PrStatus_Diag) THEN
+  IF (ukca_config%l_ukca_trophet_ssa) THEN
+    DO imode=mode_acc_sol,mode_cor_sol
+      IF (mode(imode)) THEN
+        idx=imode-mode_acc_sol+1
+        WRITE(umMessage,'(A,2I0,3E15.6)')                                       &
+                  'sarea_ssa: ',idx,imode,MAXVAL(sarea_ssa(1:nbox,idx)),        &
+                  MINVAL(sarea_ssa(1:nbox,idx)),                                &
+                  SUM(sarea_ssa(1:nbox,idx))/SIZE(sarea_ssa(:,1))
+        
+        CALL umPrint(umMessage,src='ukca_trop_hetchem')
+      END IF
+    END DO
+  END IF ! l_ukca_trophet_ssa
+END IF
+
 ! ===========================================================
 ! 3. Calculate first order rate coefficients for each mode
 ! ===========================================================
@@ -308,10 +362,28 @@ mode_rate(:,:,:) = 0.0e0
 DO i=1,nhet
   DO imode=1,nmodes
     IF (mode(imode)) THEN
-      mode_rate(:,i,imode) = cal_loss1k(nbox, sarea(:,imode),                  &
-                             wetdp(:,imode), aird(:),                          &
-                             mode_gamma(:,i,imode), temp(:),                   &
-                             molec_weight(i))
+      !--LS Calculation of rates for het. reactions on sea-salt aerosol
+      IF ( i == ihet_hno3_ssa ) THEN
+        ! Only calculate if additional het. reactions switched on
+        IF (ukca_config%l_ukca_trophet_ssa) THEN
+          ! Only do for modes with sea-salt aerosol
+          IF ((imode == mode_acc_sol) .OR. (imode == mode_cor_sol)) THEN
+            ! Index for arrays with sea-salt modes only
+            idx=imode-mode_acc_sol+1
+                
+            mode_rate(:,i,imode) = cal_loss1k(nbox, sarea_ssa(:,idx),          &
+                                   wetdp(:,imode), aird(:),                    &
+                                   sticking_cf(:,i,cp_cl), temp(:),            &
+                                   molec_weight(i))
+                
+          END IF
+        END IF
+      ELSE
+          mode_rate(:,i,imode) = cal_loss1k(nbox, sarea(:,imode),              &
+                                 wetdp(:,imode), aird(:),              &
+                                 mode_gamma(:,i,imode), temp(:),               &
+                                 molec_weight(i))
+      END IF
       IF (PrintStatus >= PrStatus_Diag) THEN
         WRITE(umMessage,'(I0,3E15.6)')                                         &
             imode,MAXVAL(mode_rate(:,i,imode)),                                &
@@ -357,6 +429,12 @@ IF (PrintStatus >= PrStatus_Diag) THEN
                      'rc_ho2:  ',MAXVAL(het_rates(:,2)),                       &
                        MINVAL(het_rates(:,2)),                                 &
                        SUM(het_rates(:,2))/SIZE(het_rates(:,2))
+  CALL umPrint(umMessage,src='ukca_trop_hetchem')
+
+  WRITE(umMessage,'(A,3E15.6)')                                                &
+                     'rc_hno3:  ',MAXVAL(het_rates(:,3)),                      &
+                       MINVAL(het_rates(:,3)),                                 &
+                       SUM(het_rates(:,3))/SIZE(het_rates(:,3))
   CALL umPrint(umMessage,src='ukca_trop_hetchem')
 END IF
 
@@ -770,6 +848,112 @@ END SELECT
 IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
 RETURN
 END FUNCTION cal_ho2
+
+!--LS
+! ===============================================================
+!                HNO3   F U N C T I O N
+! ===============================================================
+
+!================================================================
+! Function HNO3 computes the GAMMA sticking factor
+! for acid displacement of HCl by HNO3 on sea-salt aerosol.
+!
+! NOTES: only used for sea-salt component
+!================================================================
+
+FUNCTION cal_hno3(aerotype, nbox, temp, rh)
+IMPLICIT NONE
+
+! Arguments
+INTEGER, INTENT(IN) :: aerotype         ! # denoting aerosol cpt
+INTEGER, INTENT(IN) :: nbox             ! No of points
+
+REAL,    INTENT(IN) :: temp(nbox)     ! Temperature [K]
+REAL,    INTENT(IN) :: rh(nbox)       ! Relative Humidity [fraction]
+
+! Function return value
+REAL :: cal_hno3(nbox)
+
+CHARACTER(LEN=errormessagelength) :: cmessage ! Error message
+
+INTEGER(KIND=jpim), PARAMETER :: zhook_in  = 0
+INTEGER(KIND=jpim), PARAMETER :: zhook_out = 1
+REAL(KIND=jprb)               :: zhook_handle
+
+! Constants for RH dependent uptake coefficients
+REAL, PARAMETER :: zghno315_ss = 1.0e-3
+REAL, PARAMETER :: zghno330_ss = 1.0e-2
+REAL, PARAMETER :: zghno370_ss = 6.0e-2
+REAL, PARAMETER :: zghno380_ss = 1.05e-1
+REAL            :: zrh1580
+
+! dummy loop variable
+INTEGER :: i
+
+CHARACTER(LEN=*), PARAMETER :: RoutineName='CAL_HNO3'
+
+!==============================================================
+! HNO3 begins here!
+!==============================================================
+
+IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+
+! Special handling for various aerosols
+SELECT CASE ( aerotype )
+  !----------------
+  ! Sea salt
+  ! accum & coarse
+  !----------------
+CASE ( cp_cl )
+   !===========================================================
+   ! Constant uptake coefficient used in TOMCAT
+   ! Hossaini et al., 2016
+   ! J. Geophys. Res. Atmos., 2016, 121, 14
+   !===========================================================
+   cal_hno3(:) = 0.5
+
+   !===========================================================
+   ! RH dependant uptake coefficient used in GLOMAP-mode
+   ! uses RH-dependence of uptake coefficient on dust (Fairlie et al., 2010)
+   ! scaled to uptake coefficients for sea-salt (or sodium chloride, as for
+   ! sea-salt gamma=0.5 is recommended?)
+   ! recommended by JPL (Sander et al., 2011)
+   !
+   ! Fairlie et al., 2010, Atmos. Chem. Phys., 2010, 10
+   ! Sander et al., 2011, Evaluation No. 17, JPL Publication 10-6
+   ! page 5-46
+   !===========================================================
+   ! RH is already <= 1.0 (not in percent)
+
+   ! DO i =1,nbox
+   !    zrh1580 = MAX(MIN(rh(i),0.80),0.15)
+   !    IF ( zrh1580 < 0.30 ) THEN
+   !       cal_hno3(i) = zghno315_ss + (zghno330_ss-zghno315_ss)/0.15*(zrh1580-0.15)
+   !    ELSE IF (zrh1580 >= 0.30 .AND. zrh1580 <= 0.70) THEN
+   !       cal_hno3(i) = zghno330_ss + (zghno370_ss-zghno330_ss)/0.40*(zrh1580-0.30)
+   !    ELSE IF (zrh1580 > 0.70 ) THEN
+   !       cal_hno3(i) = zghno370_ss + (zghno380_ss-zghno370_ss)/0.10*(zrh1580-0.70)
+   !    END IF
+   ! END DO
+   
+   !----------------
+   ! Default
+   !----------------
+CASE DEFAULT
+  cmessage='Unknown aerosol surface for HNO3 uptake on sea-salt aerosol'
+  WRITE(umMessage,'(A)') cmessage,' aerotype=',aerotype
+  CALL umPrint(umMessage,src='ukca_trop_hetchem')
+  WRITE(umMessage,'(A,I0)') 'AEROSOL TYPE =',aerotype
+  CALL umPrint(umMessage,src='ukca_trop_hetchem')
+  errcode = aerotype
+  CALL ereport('UKCA_TROP_HETCHEM_MOD:CAL_HNO3',errcode,cmessage)
+
+END SELECT
+
+IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+RETURN
+END FUNCTION cal_hno3
+!--LS
 
 ! =========================================================================
 !                F I R S T   O R D E R   L O S S

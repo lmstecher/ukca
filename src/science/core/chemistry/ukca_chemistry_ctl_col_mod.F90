@@ -213,7 +213,7 @@ REAL :: co2_1d(model_levels)      ! 1-D CO2 vmr
 REAL :: zprt1d(model_levels,jppj) ! 1-D photolysis rates for ASAD
 REAL :: zdryrt2(model_levels, jpdd)               ! dry dep rate
 REAL :: zwetrt2(model_levels, jpdw)               ! wet dep rat
-REAL :: rc_het(model_levels,2)                ! heterog rates for trop chem
+REAL :: rc_het(model_levels,3)                ! heterog rates for trop chem !--LS +1
 REAL :: H_plus_2d_arr(theta_field_size,model_levels) ! 2-D pH array to use in
                                                      ! wet deposition
 REAL :: H_plus_1d_arr(model_levels)  ! 1-D pH array to use in chemical solvers
@@ -449,7 +449,16 @@ DO i=1,rows
         l = name2ntpindex('het_ho2   ')
         rc_het(:,2) = all_ntp(l)%data_3d(j,i,:)
       ELSE
-        rc_het(:,:) = 0.0
+        rc_het(:,1:2) = 0.0
+     END IF
+
+      !--LS add additional heteorogenous reactions on sea-salt aerosol
+      IF (ukca_config%l_ukca_trophet_ssa) THEN
+         ! HNO3
+         l = name2ntpindex('het_hno3  ')
+         rc_het(:,3) = all_ntp(l)%data_3d(j,i,:)
+      ELSE
+         rc_het(:,3) = 0.0
       END IF
 
       have_nat1d(:) = have_nat3d(j,i,:)

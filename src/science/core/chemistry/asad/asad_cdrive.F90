@@ -138,7 +138,7 @@ INTEGER, INTENT(IN) :: nlev                  ! Model level
 REAL, INTENT(IN) :: prt(n_points,jppj)       ! Photolysis rates
 REAL, INTENT(IN) :: dryrt(n_points,jpdd)     ! Dry dep rates
 REAL, INTENT(IN) :: wetrt(n_points,jpdw)     ! Wet dep rates
-REAL, INTENT(IN) :: rc_het(n_points,2)       ! Hetero. Chemistry rates
+REAL, INTENT(IN) :: rc_het(n_points,3)       ! Hetero. Chemistry rates !-LS +1
 REAL, INTENT(IN) :: pp(n_points)             ! Pressure
 REAL, INTENT(IN) :: pt(n_points)             ! Temperature
 REAL, INTENT(IN) :: pq(n_points)             ! Water vapour

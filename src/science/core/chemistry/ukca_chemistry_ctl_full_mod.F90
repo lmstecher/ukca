@@ -194,7 +194,7 @@ REAL :: zq(tot_n_pnts)            ! 1-D water vapour vmr
 REAL :: co2_1d(tot_n_pnts)        ! 1-D CO2
 REAL :: zprt1d(tot_n_pnts,jppj)   ! 1-D photolysis rates for ASAD
 REAL :: zdryrt2(tot_n_pnts,jpdd)  ! dry dep rate
-REAL :: rc_het(tot_n_pnts,2)      ! heterog rates for trop chem
+REAL :: rc_het(tot_n_pnts,3)      ! heterog rates for trop chem !--LS +1
 
 ! 1-D mask for stratosphere
 LOGICAL :: stratflag(tot_n_pnts)
@@ -264,9 +264,18 @@ IF (ukca_config%l_ukca_trophet) THEN
   l = name2ntpindex('het_ho2   ')
   rc_het(:,2) = ntp_data(:,l)
 ELSE
-  rc_het(:,:) = 0.0
+  rc_het(:,1:2) = 0.0
 END IF
 
+!--LS add additional heteorogenous reactions on sea-salt aerosol
+IF (ukca_config%l_ukca_trophet_ssa) THEN
+  ! HNO3
+  l = name2ntpindex('het_hno3  ')
+  rc_het(:,3) = ntp_data(:,l)
+ELSE
+  rc_het(:,3) = 0.0
+END IF
+      
 zdryrt2(:,:) = 0.0e0
 IF (ukca_config%l_ukca_intdd) THEN
   ! Interactive scheme extracts from levels in boundary layer

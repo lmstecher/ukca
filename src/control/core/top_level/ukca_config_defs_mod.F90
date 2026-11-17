@@ -426,7 +426,12 @@ ELSE IF (ukca_config%l_ukca_strat .OR. ukca_config%l_ukca_strattrop .OR.       &
       END IF
       n_chem_tracers = 71         ! No chem tracers
       IF (ukca_config%l_ukca_trophet) THEN
-        nr_therm     = 241        ! thermal reactions
+        IF (ukca_config%l_ukca_trophet_ssa) THEN
+           !--LS additional heterogenous reactions on SSA
+           nr_therm = 242        ! thermal reactions
+        ELSE
+           nr_therm = 241        ! thermal reactions
+        END IF
       ELSE
         nr_therm     = 239        ! thermal reactions
       END IF

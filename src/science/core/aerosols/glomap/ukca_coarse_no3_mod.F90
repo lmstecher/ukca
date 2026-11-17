@@ -75,6 +75,7 @@ USE ukca_constants,          ONLY: pi
 USE ukca_config_constants_mod, ONLY: avc => avogadro, zboltz => boltzmann
 USE ukca_setup_indices,      ONLY: mm_gas, mhno3,                              &
                                    nmascondnnaccsol, nmascondnncorsol
+USE umPrintMgr, ONLY: umMessage, umPrint
 
 USE parkind1,   ONLY: jpim, jprb      ! DrHook
 USE yomhook,    ONLY: lhook, dr_hook  ! DrHook
@@ -145,6 +146,8 @@ REAL    :: hno3_mconc(nbox)
 REAL    :: ptdu(nbox,ndumodes)    ! Dust  MMR tendency (kg/kg/s)
 REAL    :: ptss(nbox,nssmodes)    ! Sea-salt MMR tendency (kg/kg/s)
 REAL    :: pthno3(nbox)           ! HNO3 MMR tendency (kg/kg/s)
+REAL    :: pthno3_ssa(nbox)       ! HNO3 tendency for sea-salt only (s-1)
+                                  ! purely diagnostic, should be removed before merging
 REAL    :: ptnn(nbox,nno3modes)   ! coarse NO3 MMR tendency (kg/kg/s)
 REAL    :: dmd_nn(nbox,nmodes)    ! coarse NO3 md tendency
 REAL    :: dmd_cl(nbox,nmodes)    ! SS md tendency
@@ -253,7 +256,12 @@ DO imode = mode_acc_sol, mode_cor_sol
         seasalt_diam(i,idx) = ddplim0(imode)
         seasalt_nconc(i,idx) = 0.0
       END IF
-    END DO
+   END DO
+   WRITE(umMessage,'(A,3E15.6)')                                       &
+         'COARSE mode seasalt_nconc: ',MAXVAL(seasalt_nconc(:,idx)),   &
+          MINVAL(seasalt_nconc(:,idx)),                                &
+          SUM(seasalt_nconc(:,idx))/SIZE(seasalt_nconc(:,idx))
+          CALL umPrint(umMessage,src='ukca_coarse_no3_mod')
   END IF
 END DO !imode
 
@@ -303,6 +311,7 @@ ptss(:,:) = 0.0
 pthno3(:) = 0.0
 ptnn(:,:) = 0.0
 ptdu(:,:) = 0.0
+pthno3_ssa(:) = 0.0
 
 ! Loop over boxes - in ukca_aer_no3_mod, a tropopause limit is applied
 ! here. This could be replaced with an air density or altitude constraint
@@ -384,6 +393,8 @@ DO i =1,nbox
     pthno3(i) = -1.0*MAX(0.0,hno3_mconc(i))*                                   &
                        ((zdd1+zdd2)*zmwhno3*2.0/zmwcano3_2 +                   &
                         (zss1+zss2)*zmwhno3/zmwnano3)
+    
+    pthno3_ssa(i) = (zss1+zss2)*zmwhno3/zmwnano3
 
     ! Check for negative HNO3
     zhno3_test = hno3_mconc(i) + pthno3(i)*dtz
@@ -459,6 +470,16 @@ DO imode = mode_acc_sol, mode_cor_sol
 
   END DO !  i = 1,nbox
 END DO ! imode
+
+WRITE(umMessage,'(A,2E15.6)')                                                   &
+         'COARSE mode HNO3 tendency (s-1): ',MAXVAL(pthno3(:)/hno3_mconc(:)),   &
+          MINVAL(pthno3(:)/hno3_mconc(:))
+CALL umPrint(umMessage,src='ukca_coarse_no3_mod')
+
+WRITE(umMessage,'(A,2E15.6)')                                                   &
+         'COARSE mode HNO3 tendency SSA only (s-1): ',MAXVAL(pthno3_ssa(:)),    &
+          MINVAL(pthno3_ssa(:))
+CALL umPrint(umMessage,src='ukca_coarse_no3_mod')
 
 ! Update gas concentrations
 DO i = 1,nbox

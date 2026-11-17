@@ -103,10 +103,11 @@ INTEGER, PARAMETER :: rm = 1024   ! Used to remove reactions that existed at
                                   ! previous chemistry versions but not at
                                   ! later ones
 INTEGER, PARAMETER :: di = 2048   ! DEST + iodine
+INTEGER, PARAMETER :: ths = 4096  ! --LS add additional het. reactions on sea-salt aerosol
 
 ! Define size of master chemistry
 INTEGER, PARAMETER :: n_chch_master = 406 ! number of known species !DEST +31 DEST_I +18
-INTEGER, PARAMETER :: n_het_master  =  23 ! number of heterogeneous reactions
+INTEGER, PARAMETER :: n_het_master  =  24 ! number of heterogeneous reactions
 INTEGER, PARAMETER :: n_dry_master  = 165 ! number of dry deposition reactions !DEST +3
 INTEGER, PARAMETER :: n_wet_master  = 168 ! number of wet deposition reactions !DEST +8
 INTEGER, PARAMETER :: n_bimol_master = 1272 ! number of bimolecular reactions !DEST +59
@@ -1109,7 +1110,6 @@ rath_t1(17,'N2O5      ','          ','HONO2     ','          ','          ',   &
 ! Heterogeneous
 rath_t1(18,'HO2       ','          ','H2O2      ','          ','          ',   &
 '          ', 0.500, 0.000, 0.000, 0.000, ti+st+dest,th,0,107),                &
-
 !
 ! alternative products of Reactions 2,3,5,11,12 for DEST
 !
@@ -1122,7 +1122,11 @@ rath_t1(21,'N2O5      ','HCl       ','ClNO2     ','HONO2     ','           ',  &
 rath_t1(22,'HOBr      ','HBr       ','Br2       ','H2O       ','          ',   &
 '          ', 0.000, 0.000, 0.000, 0.000, dest,eh,0,111),                      &
 rath_t1(23,'BrONO2    ','HBr       ','Br2       ','HONO2     ','          ',   &
-'          ', 0.000, 0.000, 0.000, 0.000, dest,eh,0,111)                       &
+'          ', 0.000, 0.000, 0.000, 0.000, dest,eh,0,111),                      &
+
+!-- LS Heterogenous reaction on sea-salt aerosol
+rath_t1(24,'HONO2     ','          ','HCl       ','          ','          ',   &
+'          ', 0.000, 0.000, 0.000, 0.000, st,ths,0,121)                        &
 ]
 ! ----------------------------------------------------------------------
 
@@ -9261,6 +9265,9 @@ IF (ukca_config%l_ukca_emsdrvn_ch4) qualifier = qualifier + ce
 IF (ukca_config%i_ukca_chem_version >= 121) qualifier = qualifier + rm
 ! Qualifier for adding iodine chemistry for DEST
 IF (ukca_config%l_ukca_dest_iodine) qualifier = qualifier + di
+
+! --LS add additonal het. reactions on sea-salt-aerosol
+IF (ukca_config%l_ukca_trophet_ssa) qualifier = qualifier + ths
 
 WRITE (umMessage,'(A,1X,I9)') 'UKCA_CHEM_MASTER: qualifier = ',qualifier
 CALL umPrint(umMessage,src=RoutineName)

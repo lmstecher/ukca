@@ -249,6 +249,9 @@ TYPE :: ukca_config_spec_type
   LOGICAL :: l_ukca_sa_clim            ! True to use surface area density
                                        ! climatology for heterogeneous PSC chem.
   LOGICAL :: l_ukca_trophet            ! True for tropospheric het. chemistry
+  !--LS
+  LOGICAL :: l_ukca_trophet_ssa        ! True for additional het. reactions on sea-salt aerosol
+  !--LS
   LOGICAL :: l_ukca_classic_hetchem    ! True if accounting for heterogeneous
                                        ! chemistry on CLASSIC aerosols (RAQ
                                        ! chemistry scheme only)
@@ -915,6 +918,7 @@ ukca_config%i_ukca_hetconfig = imdi
 ukca_config%l_ukca_limit_nat = .FALSE.
 ukca_config%l_ukca_sa_clim = .FALSE.
 ukca_config%l_ukca_trophet = .FALSE.
+ukca_config%l_ukca_trophet_ssa = .FALSE.
 ukca_config%l_ukca_classic_hetchem = .FALSE.
 
 ! --- Photolysis requirement
@@ -1177,6 +1181,9 @@ SUBROUTINE ukca_get_config(                                                    &
    l_ukca_limit_nat,                                                           &
    l_ukca_sa_clim,                                                             &
    l_ukca_trophet,                                                             &
+   ! !--LS
+   l_ukca_trophet_ssa,                                                         &
+   ! !--LS
    l_ukca_classic_hetchem,                                                     &
    l_use_photolysis,                                                           &
    l_ukca_ibvoc,                                                               &
@@ -1395,6 +1402,9 @@ LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_het_psc
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_limit_nat
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_sa_clim
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_trophet
+! !--LS
+LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_trophet_ssa
+! !--LS
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_classic_hetchem
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_use_photolysis
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_ibvoc
@@ -1651,6 +1661,9 @@ IF (PRESENT(i_ukca_hetconfig)) i_ukca_hetconfig = ukca_config%i_ukca_hetconfig
 IF (PRESENT(l_ukca_limit_nat)) l_ukca_limit_nat = ukca_config%l_ukca_limit_nat
 IF (PRESENT(l_ukca_sa_clim)) l_ukca_sa_clim = ukca_config%l_ukca_sa_clim
 IF (PRESENT(l_ukca_trophet)) l_ukca_trophet = ukca_config%l_ukca_trophet
+! !--LS
+IF (PRESENT(l_ukca_trophet_ssa)) l_ukca_trophet_ssa = ukca_config%l_ukca_trophet_ssa
+! !--LS
 IF (PRESENT(l_ukca_classic_hetchem))                                           &
   l_ukca_classic_hetchem = ukca_config%l_ukca_classic_hetchem
 

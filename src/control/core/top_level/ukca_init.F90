@@ -970,6 +970,24 @@ IF (ukca_config%i_ukca_chem /= i_ukca_chem_off .AND.                           &
   CALL ereport(RoutineName,errcode,cmessage)
 END IF
 
+! --LS Make sure additional het. chemistry on sea-salt aerosol
+! is only used with StratTrop and when l_ukca_trophet is True
+IF (ukca_config%l_ukca_trophet_ssa) THEN
+  IF (ukca_config%i_ukca_chem /= i_ukca_chem_strattrop) THEN
+    WRITE(cmessage,'(A)')                                                      &
+       ' l_ukca_trophet_ssa can only be TRUE with ST'
+    errcode = 50
+    CALL ereport(routinename,errcode,cmessage)
+  END IF
+  IF ( .NOT. ukca_config%l_ukca_trophet) THEN
+    WRITE(cmessage,'(A)')                                                      &
+       ' l_ukca_trophet_ssa can only be TRUE when l_ukca_trophet is True'
+    errcode = 50
+    CALL ereport(routinename,errcode,cmessage)
+  END IF
+END IF
+!--LS
+
 IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
 RETURN
 END SUBROUTINE check_settings
