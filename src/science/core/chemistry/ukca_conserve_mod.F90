@@ -150,8 +150,6 @@ LOGICAL, SAVE :: contains_bromine(max_comp) ! flag for Cl compounds which
 ! also contain bromine.
 LOGICAL, SAVE :: do_not_change(max_comp)    ! leave unchanged.
 
-LOGICAL, SAVE :: cl_not_conserved(max_comp) ! Cl compound not conserved due to chlorine sea-salt source
-
 ! Correction factor to achieve Cl or Br conservation
 REAL, ALLOCATABLE :: corrfac(:,:,:)
 
@@ -185,7 +183,6 @@ IF (firstcall) THEN
   nh_tracers = 0
   contains_bromine = .FALSE.
   do_not_change = .FALSE.
-  cl_not_conserved = .FALSE.
   cl_tracers = 0
   br_tracers = 0
   h_tracers = 0
@@ -223,16 +220,17 @@ IF (firstcall) THEN
       c_cl_tracers(ncl_tracers) = c_cl2o2
       cl_validity(ncl_tracers) = 2.0
     CASE ('HCl       ')
-      ncl_tracers = ncl_tracers + 1
-      cl_tracers(ncl_tracers) = m
-      c_cl_tracers(ncl_tracers) = c_hcl
-      IF ( ukca_config%l_ukca_trophet_ssa ) THEN
-        cl_not_conserved(ncl_tracers) = .TRUE.
+      ! HCl is not conserved when het reactions on sea salt aerosol
+      ! are active, do not include
+      IF ( .NOT. ukca_config%l_ukca_trophet_ssa ) THEN
+        ncl_tracers = ncl_tracers + 1
+        cl_tracers(ncl_tracers) = m
+        c_cl_tracers(ncl_tracers) = c_hcl
+        nh_tracers = nh_tracers + 1
+        h_tracers(nh_tracers) = m
+        c_h_tracers(nh_tracers) = c_hcl
+        do_not_change(nh_tracers) = .TRUE.
       END IF
-      nh_tracers = nh_tracers + 1
-      h_tracers(nh_tracers) = m
-      c_h_tracers(nh_tracers) = c_hcl
-      do_not_change(nh_tracers) = .TRUE.
     CASE ('HOCl      ')
       ncl_tracers = ncl_tracers + 1
       cl_tracers(ncl_tracers) = m
@@ -735,15 +733,13 @@ ELSE    ! direction = F
     END IF
   END IF     ! nbr_tracers > 0
 
-  ! Calculate new total chlorine, excluding BrCl, CF2ClBr
-  ! and chlorine species enhanced by tropospheric heterogeneous reactions on sea-salt aerosol
+  ! Calculate new total chlorine, excluding BrCl, CF2ClBr and Br/Cl-VSLS
 
   IF (ncl_tracers > 0) THEN
     corrfac = 0.0
 
     DO m=1,ncl_tracers
-      IF ((.NOT. (contains_bromine(m))) .AND.                                  &
-          (.NOT. (cl_not_conserved(m))) ) THEN
+      IF (.NOT. (contains_bromine(m))) THEN
         corrfac = corrfac + tracers(:,:,:,cl_tracers(m))*                      &
           cl_validity(m) / c_cl_tracers(m)
       ELSE
@@ -753,12 +749,11 @@ ELSE    ! direction = F
     END DO
 
     ! Adjust chlorine species to match total chlorine computed before.
-    ! Leave BrCl and CF2ClBr alone.
+    ! Leave BrCl, CF2ClBr and Br/Cl-VSLS alone.
 
     corrfac = total_cl / corrfac
     DO m=1,ncl_tracers
-      IF ((.NOT. (contains_bromine(m))) .AND.                                  &
-          (.NOT. (cl_not_conserved(m))) ) THEN
+      IF (.NOT. (contains_bromine(m))) THEN
         DO i=1,row_length
           DO j=1,rows
             DO k=2,model_levels
