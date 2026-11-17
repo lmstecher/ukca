@@ -150,7 +150,7 @@ LOGICAL, SAVE :: contains_bromine(max_comp) ! flag for Cl compounds which
 ! also contain bromine.
 LOGICAL, SAVE :: do_not_change(max_comp)    ! leave unchanged.
 
-LOGICAL, SAVE :: cl_not_conserved(max_comp) ! Cl compound not conserved due to chlorine sea-salt source
+!LOGICAL, SAVE :: cl_not_conserved(max_comp) ! Cl compound not conserved due to chlorine sea-salt source
 
 ! Correction factor to achieve Cl or Br conservation
 REAL, ALLOCATABLE :: corrfac(:,:,:)
@@ -185,7 +185,7 @@ IF (firstcall) THEN
   nh_tracers = 0
   contains_bromine = .FALSE.
   do_not_change = .FALSE.
-  cl_not_conserved = .FALSE.
+  !cl_not_conserved = .FALSE.
   cl_tracers = 0
   br_tracers = 0
   h_tracers = 0
@@ -226,7 +226,7 @@ IF (firstcall) THEN
       ncl_tracers = ncl_tracers + 1
       cl_tracers(ncl_tracers) = m
       c_cl_tracers(ncl_tracers) = c_hcl
-      cl_not_conserved(ncl_tracers) = .TRUE.
+      !cl_not_conserved(ncl_tracers) = .TRUE.
       nh_tracers = nh_tracers + 1
       h_tracers(nh_tracers) = m
       c_h_tracers(nh_tracers) = c_hcl
@@ -726,22 +726,22 @@ ELSE    ! direction = F
         END DO
       END DO
     END DO
-    IF (((MINVAL(corrfac) < 0.9) .OR. (MAXVAL(corrfac) > 1.1))                 &
-      .AND. (printstatus >= prstatus_normal)) THEN
+    IF (((MINVAL(corrfac) < 0.9) .OR. (MAXVAL(corrfac) > 1.1))) THEN
       WRITE(umMessage,'(A,2F8.4)') 'Correct bromine ',MINVAL(corrfac),         &
                                                       MAXVAL(corrfac)
       CALL umPrint(umMessage,src='ukca_conserve_mod')
     END IF
   END IF     ! nbr_tracers > 0
 
-  ! Calculate new total chlorine, excluding BrCl and CF2ClBr, and HCl
+  ! Calculate new total chlorine, excluding BrCl and CF2ClBr
 
   IF (ncl_tracers > 0) THEN
     corrfac = 0.0
 
     DO m=1,ncl_tracers
-      IF ((.NOT. (contains_bromine(m))) .AND.                                  &
-          (.NOT. (cl_not_conserved(m))) ) THEN
+      IF (.NOT. (contains_bromine(m))) THEN
+      ! IF ((.NOT. (contains_bromine(m))) .AND.                                  &
+      !     (.NOT. (cl_not_conserved(m))) ) THEN
         corrfac = corrfac + tracers(:,:,:,cl_tracers(m))*                      &
           cl_validity(m) / c_cl_tracers(m)
       ELSE
@@ -755,8 +755,9 @@ ELSE    ! direction = F
 
     corrfac = total_cl / corrfac
     DO m=1,ncl_tracers
-      IF ((.NOT. (contains_bromine(m))) .AND.                                  &
-          (.NOT. (cl_not_conserved(m))) ) THEN
+      IF (.NOT. (contains_bromine(m))) THEN
+      ! IF ((.NOT. (contains_bromine(m))) .AND.                                  &
+      !     (.NOT. (cl_not_conserved(m))) ) THEN
         DO i=1,row_length
           DO j=1,rows
             DO k=2,model_levels
@@ -771,12 +772,12 @@ ELSE    ! direction = F
         END DO
       END IF
     END DO
-    IF (((MINVAL(corrfac) < 0.9) .OR. (MAXVAL(corrfac) > 1.1))                 &
-      .AND. (printstatus >= prstatus_normal)) THEN
+    ! IF (((MINVAL(corrfac) < 0.9) .OR. (MAXVAL(corrfac) > 1.1))                 &
+    !   .AND. (printstatus >= prstatus_normal)) THEN
       WRITE(umMessage,'(A,2F8.4)')'Correct chlorine ',MINVAL(corrfac),         &
                                                       MAXVAL(corrfac)
       CALL umPrint(umMessage,src='ukca_conserve_mod')
-    END IF
+    !END IF
   END IF   ! ncl_tracers > 0
 
   IF (ukca_config%l_ukca_h2o_feedback .AND. ukca_config%l_ukca_conserve_h) THEN
