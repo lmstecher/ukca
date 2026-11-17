@@ -113,10 +113,10 @@ IF (ukca_config%l_ukca_offline_be) RETURN
 ! Rescale bromine and chlorine tracers to guarantee conservation of total
 ! chlorine, bromine, and hydrogen over timestep. Only makes sense if at least
 ! chlorine chemistry is present.
-! IF (nn_cl > 0) THEN
-!   CALL ukca_conserve(row_length, rows, model_levels, ntracers,                 &
-!        tracer, pres, drain, crain, after_chem)
-! END IF
+IF (nn_cl > 0) THEN
+  CALL ukca_conserve(row_length, rows, model_levels, ntracers,                 &
+       tracer, pres, drain, crain, secs_per_step, after_chem)
+END IF
 
 IF (ukca_config%l_ukca_strat .OR. ukca_config%l_ukca_stratcfc .OR.             &
     ukca_config%l_ukca_strattrop .OR. ukca_config%l_ukca_cristrat .OR.         &

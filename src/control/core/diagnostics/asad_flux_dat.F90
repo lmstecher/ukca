@@ -77,6 +77,10 @@ MODULE asad_flux_dat
 
 USE ukca_missing_data_mod, ONLY: imdi
 
+USE ukca_trop_hetchem_mod, ONLY: stash_hno3_ssa, stash_clono2_ssa,             &
+                                 stash_clno2_ssa, stash_hocl_ssa,              &
+                                 stash_brono2_ssa, stash_hobr_ssa,             &
+                                 stash_n2o5_ssa
 IMPLICIT NONE
 
 PRIVATE
@@ -8771,25 +8775,25 @@ asad_flux_defn('DEP',50155,'W',.TRUE.,0,1,                                     &
 TYPE(asad_flux_defn), PARAMETER, PUBLIC ::                                     &
                          asad_trophet_ssa(7) = [                               &
 !Type'H' need +1 extra surface species in the count of species
-asad_flux_defn('RXN',50350,'H',.FALSE.,0,3,                                    &
+asad_flux_defn('RXN',stash_hno3_ssa,'H',.FALSE.,0,3,                           &
 ['HONO2     ','          '],                                                   &
 ['HCl       ','          ','          ','          ']),                        &
-asad_flux_defn('RXN',50351,'H',.FALSE.,0,3,                                    &
+asad_flux_defn('RXN',stash_clono2_ssa,'H',.FALSE.,0,3,                         &
 ['ClONO2    ','          '],                                                   &
 ['Cl2       ','          ','          ','          ']),                        &
-asad_flux_defn('RXN',50352,'H',.FALSE.,0,3,                                    &
+asad_flux_defn('RXN',stash_clno2_ssa,'H',.FALSE.,0,3,                          &
 ['ClNO2     ','          '],                                                   &
 ['Cl2       ','          ','          ','          ']),                        &
-asad_flux_defn('RXN',50353,'H',.FALSE.,0,3,                                    &
+asad_flux_defn('RXN',stash_hocl_ssa,'H',.FALSE.,0,3,                           &
 ['HOCl      ','          '],                                                   &
 ['Cl2       ','          ','          ','          ']),                        &
-asad_flux_defn('RXN',50354,'H',.FALSE.,0,4,                                    &
+asad_flux_defn('RXN',stash_brono2_ssa,'H',.FALSE.,0,4,                         &
 ['BrONO2    ','          '],                                                   &
 ['BrCl      ','Br2       ','          ','          ']),                        &
-asad_flux_defn('RXN',50355,'H',.FALSE.,0,4,                                    &
+asad_flux_defn('RXN',stash_hobr_ssa,'H',.FALSE.,0,4,                           &
 ['HOBr      ','          '],                                                   &
 ['BrCl      ','Br2       ','          ','          ']),                        &
-asad_flux_defn('RXN',50356,'H',.FALSE.,0,4,                                    &
+asad_flux_defn('RXN',stash_n2o5_ssa,'H',.FALSE.,0,4,                           &
 ['N2O5      ','          '],                                                   &
 ['HONO2     ','ClNO2     ','          ','          '])                         &
 ]

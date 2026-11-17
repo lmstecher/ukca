@@ -106,6 +106,20 @@ INTEGER, PARAMETER, PUBLIC :: ihet_hobr_ssa = 8
 ! Additional chlorine-releasing branch 
 INTEGER, PARAMETER, PUBLIC :: ihet_n2o5_ssa = 9
 
+! STASH items of asad reaction flux diagnostics
+INTEGER, PARAMETER, PUBLIC :: stash_hno3_ssa   = 50350 ! HONO2 -> HCl
+INTEGER, PARAMETER, PUBLIC :: stash_clono2_ssa = 50351 ! ClONO2 -> Cl2
+INTEGER, PARAMETER, PUBLIC :: stash_clno2_ssa  = 50352 ! ClNO2 -> Cl2
+INTEGER, PARAMETER, PUBLIC :: stash_hocl_ssa   = 50353 ! HOCl -> Cl2
+INTEGER, PARAMETER, PUBLIC :: stash_brono2_ssa = 50354 ! BrONO2 -> 0.325 Br2 + 0.35 BrCl
+INTEGER, PARAMETER, PUBLIC :: stash_hobr_ssa   = 50355 ! HOBr -> 0.325 Br2 + 0.35 BrCl
+INTEGER, PARAMETER, PUBLIC :: stash_n2o5_ssa   = 50356 ! N2O5 -> phi ClNO2 + (2-phi) HONO2 flux
+
+! N2O5 uptake on sea-salt aerosol
+! N2O5 => (1 - yield_het_clno2) * 2.0 * HNO3 + yield_het_clno2 * ClNO2
+REAL, PARAMETER, PUBLIC :: yield_het_clno2 = 0.5
+REAL, PARAMETER, PUBLIC :: yield_het_hno3  = (1.0 - yield_het_clno2) * 2.0
+
 INTEGER    :: errcode            ! Error code
 
 CHARACTER(LEN=*), PARAMETER, PRIVATE :: ModuleName='UKCA_TROP_HETCHEM_MOD'

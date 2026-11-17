@@ -41,7 +41,7 @@ CONTAINS
 
 SUBROUTINE ukca_conserve(row_length, rows, model_levels,                       &
   ntracers, tracers,                                                           &
-  pres, drain, crain, direction)
+  pres, drain, crain, secs_per_step, direction)
 ! Description:
 
 ! This routine calculates and conserves total chlorine, bromine, and
@@ -80,8 +80,13 @@ USE ukca_constants,     ONLY: c_cf2cl2, c_cfcl3, c_clo, c_cl,                  &
   c_etoo, c_proo, c_etco3, c_mecoch2oo,                                        &
   c_chbr3, c_ch2cl2, c_chcl3, c_c2cl4, c_c2h4cl2, c_cocl2, c_clno2,            &
   c_ch2brcl, c_chbr2cl, c_chbrcl2, c_chcl2o2, c_cf2clcf2cl, c_cf2clcf3,        &
-  c_mecfcl2, c_mecf2cl, c_cl2, c_br2
+  c_mecfcl2, c_mecf2cl, c_cl2, c_br2, m_air
 
+USE asad_chem_flux_diags, ONLY: asad_chemdiags, n_chemdiags
+USE ukca_trop_hetchem_mod, ONLY: yield_het_clno2, stash_hno3_ssa,              &
+                            stash_clono2_ssa, stash_clno2_ssa, stash_hocl_ssa, &
+                            stash_brono2_ssa, stash_hobr_ssa, stash_n2o5_ssa
+USE ukca_environment_fields_mod, ONLY: grid_airmass
 USE ereport_mod,        ONLY: ereport
 USE errormessagelength_mod, ONLY: errormessagelength
 
@@ -100,6 +105,7 @@ REAL, INTENT(IN) :: pres(row_length, rows, model_levels)  ! pressure (Pa)
 
 REAL, INTENT(IN) :: drain(row_length, rows, model_levels)
 REAL, INTENT(IN) :: crain(row_length, rows, model_levels)
+REAL, INTENT(IN) :: secs_per_step ! time step in seconds
 
 REAL, INTENT(IN OUT) :: tracers(row_length, rows, model_levels,                &
   ntracers)    ! tracer array
@@ -116,7 +122,7 @@ REAL, PARAMETER :: adjust_pres = 500.0 ! pressure below which allow
 REAL, PARAMETER :: washout_limit = 10000.0 ! pressure limit below which
 ! hydrogen conservation is not enforced.
 
-INTEGER :: m,i,j,k
+INTEGER :: l,m,i,j,k
 
 ! Reservoir tracer for bromine
 INTEGER, SAVE :: n_toth=0      ! position of total hydrogen tracer
@@ -131,11 +137,20 @@ INTEGER, SAVE ::       nh_tracers      ! number of H tracers
 REAL, ALLOCATABLE, SAVE :: total_cl(:,:,:) ! total chlorine VMR
 REAL, ALLOCATABLE, SAVE :: total_br(:,:,:) ! total bromine VMR
 REAL, ALLOCATABLE, SAVE :: total_h (:,:,:) ! total hydrogen VMR
+REAL, ALLOCATABLE :: added_cl(:,:,:) ! chlorine added by chemistry VMR
 
 
 INTEGER, SAVE ::  cl_tracers(max_comp) ! positions of Cl tracers
 INTEGER, SAVE ::  br_tracers(max_comp) ! positions of Br tracers
 INTEGER, SAVE ::   h_tracers(max_comp) ! positions of hydrogen tracers
+
+INTEGER, SAVE :: i_chemdiags_hno3_ssa
+INTEGER, SAVE :: i_chemdiags_clono2_ssa
+INTEGER, SAVE :: i_chemdiags_clno2_ssa
+INTEGER, SAVE :: i_chemdiags_hocl_ssa
+INTEGER, SAVE :: i_chemdiags_brono2_ssa
+INTEGER, SAVE :: i_chemdiags_hobr_ssa
+INTEGER, SAVE :: i_chemdiags_n2o5_ssa
 
 REAL   , SAVE ::c_cl_tracers(max_comp) ! conversion factors VMR/MMR
 REAL   , SAVE ::c_br_tracers(max_comp) ! conversion factors
@@ -220,9 +235,6 @@ IF (firstcall) THEN
       c_cl_tracers(ncl_tracers) = c_cl2o2
       cl_validity(ncl_tracers) = 2.0
     CASE ('HCl       ')
-      ! HCl is not conserved when het reactions on sea salt aerosol
-      ! are active, do not include
-      !!IF ( .NOT. ukca_config%l_ukca_trophet_ssa ) THEN
       ncl_tracers = ncl_tracers + 1
       cl_tracers(ncl_tracers) = m
       c_cl_tracers(ncl_tracers) = c_hcl
@@ -230,7 +242,6 @@ IF (firstcall) THEN
       h_tracers(nh_tracers) = m
       c_h_tracers(nh_tracers) = c_hcl
       do_not_change(nh_tracers) = .TRUE.
-      !!END IF
     CASE ('HOCl      ')
       ncl_tracers = ncl_tracers + 1
       cl_tracers(ncl_tracers) = m
@@ -648,6 +659,44 @@ IF (firstcall) THEN
     END SELECT
   END DO
 
+  IF ( ukca_config%l_ukca_trophet_ssa ) THEN
+     ! Initialise indices for heterogeneous reactions on sea-salt aerosol
+     DO l=1,n_chemdiags
+        WRITE(umMessage,'(A40,I5)') 'asad_chemdiags(l)%stash_number', asad_chemdiags(l)%stash_number
+        CALL umPrint(umMessage,src='ukca_conserve')
+
+        IF ( asad_chemdiags(l)%stash_number == stash_hno3_ssa) THEN
+           i_chemdiags_hno3_ssa = l
+           WRITE(umMessage,'(A40,I5)') 'i_chemdiags_hno3_ssa', i_chemdiags_hno3_ssa
+           CALL umPrint(umMessage,src='ukca_conserve')
+        ELSE IF ( asad_chemdiags(l)%stash_number == stash_clono2_ssa) THEN
+           i_chemdiags_clono2_ssa = l
+           WRITE(umMessage,'(A40,I5)') 'i_chemdiags_clono2_ssa', i_chemdiags_clono2_ssa
+           CALL umPrint(umMessage,src='ukca_conserve')
+        ELSE IF ( asad_chemdiags(l)%stash_number == stash_clno2_ssa) THEN
+           i_chemdiags_clno2_ssa = l
+           WRITE(umMessage,'(A40,I5)') 'i_chemdiags_clno2_ssa', i_chemdiags_clno2_ssa
+           CALL umPrint(umMessage,src='ukca_conserve')
+        ELSE IF ( asad_chemdiags(l)%stash_number == stash_hocl_ssa) THEN
+           i_chemdiags_hocl_ssa = l
+           WRITE(umMessage,'(A40,I5)') 'i_chemdiags_hocl_ssa', i_chemdiags_hocl_ssa
+           CALL umPrint(umMessage,src='ukca_conserve')
+        ELSE IF ( asad_chemdiags(l)%stash_number == stash_brono2_ssa) THEN
+           i_chemdiags_brono2_ssa = l
+           WRITE(umMessage,'(A40,I5)') 'i_chemdiags_brono2_ssa', i_chemdiags_brono2_ssa
+           CALL umPrint(umMessage,src='ukca_conserve')
+        ELSE IF ( asad_chemdiags(l)%stash_number == stash_hobr_ssa) THEN
+           i_chemdiags_hobr_ssa = l
+           WRITE(umMessage,'(A40,I5)') 'i_chemdiags_hobr_ssa', i_chemdiags_hobr_ssa
+           CALL umPrint(umMessage,src='ukca_conserve')
+        ELSE IF ( asad_chemdiags(l)%stash_number == stash_n2o5_ssa) THEN
+           i_chemdiags_n2o5_ssa = l
+           WRITE(umMessage,'(A40,I5)') 'i_chemdiags_n2o5_ssa', i_chemdiags_n2o5_ssa
+           CALL umPrint(umMessage,src='ukca_conserve')
+        END IF
+     END DO
+  END IF
+
   firstcall = .FALSE.
 
 END IF  ! if firstcall
@@ -736,6 +785,58 @@ ELSE    ! direction = F
   ! Calculate new total chlorine, excluding BrCl, CF2ClBr and Br/Cl-VSLS
 
   IF (ncl_tracers > 0) THEN
+
+    IF ( ukca_config%l_ukca_trophet_ssa ) THEN
+      IF (.NOT. ALLOCATED(added_cl))                                           &
+           ALLOCATE(added_cl(row_length, rows, model_levels))
+
+      added_cl = 0.0
+
+      ! Sum up chlorine added by het. reactions on sea-salt aerosol
+      ! Need to scale by number of chlorine molecules released
+      ! HNO3: releases one chlorine
+      added_cl = added_cl +                                                    &
+           asad_chemdiags(i_chemdiags_hno3_ssa)%throughput
+      
+      ! ClONO2: releases one chlorine
+      added_cl = added_cl +                                                    &
+            asad_chemdiags(i_chemdiags_clono2_ssa)%throughput
+
+      ! ClNO2: releases one chlorine
+      added_cl = added_cl +                                                    &
+            asad_chemdiags(i_chemdiags_clno2_ssa)%throughput
+
+      ! HOCl: releases one chlorine
+      added_cl = added_cl +                                                    &
+            asad_chemdiags(i_chemdiags_hocl_ssa)%throughput
+
+      ! BrONO2: releases 0.35 chlorine
+      added_cl = added_cl +                                                    &
+            asad_chemdiags(i_chemdiags_brono2_ssa)%throughput * 0.350
+
+      ! HOBr: releases 0.35 chlorine
+      added_cl = added_cl +                                                    &
+            asad_chemdiags(i_chemdiags_hobr_ssa)%throughput * 0.350
+
+      ! N2O5: releases yield_het_clno2 * chlorine
+      added_cl = added_cl +                                                    &
+            asad_chemdiags(i_chemdiags_n2o5_ssa)%throughput *                  &
+            yield_het_clno2
+
+      ! asad_chemdiags has units mol.gridcell^-1.s^-1, convert added_cl to mol/mol
+      added_cl =  added_cl * m_air / grid_airmass * secs_per_step
+
+      WRITE(umMessage,'(A,3E15.6)')                                            &
+            'added_cl: ',MAXVAL(added_cl),MINVAL(added_cl),                    &
+                         SUM(added_cl)/SIZE(added_cl)
+      CALL umPrint(umMessage,src='ukca_conserve')
+
+       ! Account for chlorine that is produced by heterogeneous reactions
+       ! on sea-salt aerosol. 
+       ! This is a source of gas-phase chlorine added by the chemistry.
+       total_cl(:,:,:) = total_cl(:,:,:) + added_cl(:,:,:)
+    END IF
+ 
     corrfac = 0.0
 
     DO m=1,ncl_tracers
@@ -770,9 +871,10 @@ ELSE    ! direction = F
     END DO
     ! IF (((MINVAL(corrfac) < 0.9) .OR. (MAXVAL(corrfac) > 1.1))                 &
     !   .AND. (printstatus >= prstatus_normal)) THEN
-      WRITE(umMessage,'(A,2F8.4)')'Correct chlorine ',MINVAL(corrfac),         &
-                                                      MAXVAL(corrfac)
-      CALL umPrint(umMessage,src='ukca_conserve_mod')
+      WRITE(umMessage,'(A,3F8.4)')'Correct chlorine ',MINVAL(corrfac),         &
+                                                      MAXVAL(corrfac),         &
+                                                      SUM(corrfac)/SIZE(corrfac)
+     CALL umPrint(umMessage,src='ukca_conserve_mod')
     !END IF
   END IF   ! ncl_tracers > 0
 
@@ -815,6 +917,7 @@ ELSE    ! direction = F
   IF (ALLOCATED(total_cl)) DEALLOCATE(total_cl)
   IF (ALLOCATED(total_h)) DEALLOCATE(total_h)
   IF (ALLOCATED(corrfac)) DEALLOCATE(corrfac)
+  IF (ALLOCATED(added_cl)) DEALLOCATE(added_cl)
 END IF   ! direction
 
 IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)

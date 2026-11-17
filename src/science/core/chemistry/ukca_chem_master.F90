@@ -46,6 +46,7 @@ USE ukca_chem_defs_mod, ONLY: chch_t1, ratb_t1, rath_t1, ratj_t1, ratt_t1,     &
 USE ukca_config_specification_mod, ONLY: ukca_config
 USE asad_mod,           ONLY: jddepc, jddept, jpctr, jpspec, jpro2, jpcspf,    &
                               jpbk, jptk, jppj, jphk, jpnr, jpdd, jpdw
+USE ukca_trop_hetchem_mod, ONLY: yield_het_clno2, yield_het_hno3
 USE yomhook,     ONLY: lhook, dr_hook
 USE parkind1,    ONLY: jprb, jpim
 USE ereport_mod, ONLY: ereport
@@ -113,11 +114,6 @@ INTEGER, PARAMETER :: n_wet_master  = 168 ! number of wet deposition reactions !
 INTEGER, PARAMETER :: n_bimol_master = 1272 ! number of bimolecular reactions !DEST +59
 INTEGER, PARAMETER :: n_ratj_master = 207 ! number of photolysis reactions !DEST +24
 INTEGER, PARAMETER :: n_ratt_master = 118 ! number of termolecular reactions !DEST +2
-
-! N2O5 uptake on sea-salt aerosol
-! N2O5 => (1 - yield_het_clno2) * 2.0 * HNO3 + yield_het_clno2 * ClNO2
-REAL, PARAMETER :: yield_het_clno2 = 0.5
-REAL, PARAMETER :: yield_het_hno3  = (1.0 - yield_het_clno2) * 2.0
 
 ! Start and end ranges for each section of arrays. Makes adding extra reactions
 ! to multi-table arrays easier

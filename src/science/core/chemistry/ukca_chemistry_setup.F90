@@ -285,17 +285,17 @@ END IF
 
 IF (ukca_config%l_ukca_offline_be) RETURN
 
-! IF (ukca_config%l_ukca_strat .OR. ukca_config%l_ukca_stratcfc .OR.             &
-!     ukca_config%l_ukca_strattrop .OR. ukca_config%l_ukca_cristrat .OR.         &
-!     ukca_config%l_ukca_deststrattrop) THEN
+IF (ukca_config%l_ukca_strat .OR. ukca_config%l_ukca_stratcfc .OR.             &
+    ukca_config%l_ukca_strattrop .OR. ukca_config%l_ukca_cristrat .OR.         &
+    ukca_config%l_ukca_deststrattrop) THEN
 
-!   ! Calculate total chlorine and total bromine before chemistry
-!   IF (nn_cl > 0) THEN
-!     CALL ukca_conserve(row_length, rows, model_levels, ntracers,               &
-!                        tracer, pres, drain, crain, before_chem)
-!   END IF
+  ! Calculate total chlorine and total bromine before chemistry
+  IF (nn_cl > 0) THEN
+    CALL ukca_conserve(row_length, rows, model_levels, ntracers,               &
+                       tracer, pres, drain, crain, secs_per_step, before_chem)
+  END IF
 
-! END IF    ! l_ukca_strat etc
+END IF    ! l_ukca_strat etc
 
 ! Reduce over-prediction of H2O2 using ancillary value.
 IF (ukca_config%l_ukca_offline) THEN
