@@ -410,7 +410,7 @@ IF (ukca_config%l_ukca_trophet_ssa) THEN
   ! HOBr => 0.35 BrCl + 0.325 Br2 (heterogeneous)
   rk(:,ihobr_h) = rc_het(:,8)
 
-  ! N2O5 => phi * ClNO2 + (1 - phi) * 2 * HNO3 (heterogeneous)
+  ! N2O5 => phi * ClNO2 + (2 - phi) * HNO3 (heterogeneous)
   rk(:,in2o5_ssa_h) = rc_het(:,9)
 ELSE
   IF (ihno3_h > 0) rk(:,ihno3_h) = 0.0

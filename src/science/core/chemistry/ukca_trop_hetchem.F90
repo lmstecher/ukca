@@ -116,9 +116,9 @@ INTEGER, PARAMETER, PUBLIC :: stash_hobr_ssa   = 50355 ! HOBr -> 0.325 Br2 + 0.3
 INTEGER, PARAMETER, PUBLIC :: stash_n2o5_ssa   = 50356 ! N2O5 -> phi ClNO2 + (2-phi) HONO2 flux
 
 ! N2O5 uptake on sea-salt aerosol
-! N2O5 => (1 - yield_het_clno2) * 2.0 * HNO3 + yield_het_clno2 * ClNO2
+! N2O5 => (2 - yield_het_clno2) * HNO3 + yield_het_clno2 * ClNO2
 REAL, PARAMETER, PUBLIC :: yield_het_clno2 = 0.5
-REAL, PARAMETER, PUBLIC :: yield_het_hno3  = (1.0 - yield_het_clno2) * 2.0
+REAL, PARAMETER, PUBLIC :: yield_het_hno3  = (2.0 - yield_het_clno2)
 
 INTEGER    :: errcode            ! Error code
 
