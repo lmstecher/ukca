@@ -1126,7 +1126,7 @@ rath_t1(23,'BrONO2    ','HBr       ','Br2       ','HONO2     ','          ',   &
 
 !-- LS Heterogenous reaction on sea-salt aerosol
 rath_t1(24,'HONO2     ','          ','HCl       ','          ','          ',   &
-'          ', 0.000, 0.000, 0.000, 0.000, dest,ths,0,121)                        &
+'          ', 0.000, 0.000, 0.000, 0.000, dest,ths,0,121)                      &
 ]
 ! ----------------------------------------------------------------------
 
@@ -3476,9 +3476,11 @@ ratb_t1(84,'N         ','O2        ','NO        ','O(3P)     ','          ',   &
 ! Not in strat scheme
 ! Added N2O5+H2O gasphase reaction to CRI-Strat temporarily to account for loss
 ! of N2O5, at least until tropospheric heterogeneous chemistry is working...
+! Yao: this is a double-counted reaction when trop_hetchem is enabled
+! Yao: original k0=2.50e-22, disable when trop_hetchem is enabled
 ratb_t1(85,'N2O5      ','H2O       ','HONO2     ','HONO2     ','          ',   &
- '          ',2.50e-22, 0.00,0.00,0.00,0.00,0.00,0.00,ti+t+st+cs+dest,         &
-                                                               0,0,107),       &
+ '         ',2.50e-22, 0.00,0.00,0.00,0.00,0.00,0.00,ti+t+st+cs+dest,0,th,107),&
+
 ! B086 Poschl00
 ratb_t1(86,'NO        ','ISO2      ','ISON      ','          ','          ',   &
 '          ',1.12e-13,  0.00, -360.00, 0.00, 0.00, 0.00, 0.00,ti+st+dest,      &

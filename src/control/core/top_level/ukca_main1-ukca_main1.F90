@@ -2640,6 +2640,7 @@ IF (do_aerosol) THEN
   !!!! hence the subrange 1:model_levels is specified. This relates to a
   !!!! bug controlled by the temporary logical l_fix_ukca_cloud_frac and can be
   !!!! removed once the bug fix is no longer conditional on this logical
+  !!!! Yao add L_stratosphere to ukca_aero_ctl()
   CALL ukca_aero_ctl(i_month, i_day_number, i_hour,                            &
        INT(r_minute - ukca_config%timestep/60.0),                              &
        REAL(ukca_config%chem_timestep),                                        &
@@ -2679,7 +2680,8 @@ IF (do_aerosol) THEN
        uph2so4inaer,                                                           &
        wetox_in_aer,                                                           &
        all_ntp,                                                                &
-       nseg, nbox_s, ncol_s, lbase, stride_seg                                 &
+       nseg, nbox_s, ncol_s, lbase, stride_seg,                                &
+       L_stratosphere                                                          &
        )
 
 #if !defined(LFRIC)

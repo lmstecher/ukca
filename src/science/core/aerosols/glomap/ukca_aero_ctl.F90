@@ -71,7 +71,8 @@ SUBROUTINE ukca_aero_ctl(i_month, i_day_number,                                &
                 dryox_in_aer,                                                  &
                 wetox_in_aer,                                                  &
                 all_ntp,                                                       &
-                nseg, nbox_s, ncol_s, lbase, stride_s                          &
+                nseg, nbox_s, ncol_s, lbase, stride_s,                         &
+                L_stratosphere                                                 &
                 )
 
 USE ukca_um_legacy_mod, ONLY: stashcode_glomap_sec,                            &
@@ -369,6 +370,9 @@ INTEGER, INTENT(IN) :: lbase(nseg)    ! the box where the seg starts in 3d array
 INTEGER, INTENT(IN) :: ncol_s(nseg)   ! the number of columns in each segment
 INTEGER, INTENT(IN) :: nbox_s(nseg)   ! the size of each segment (grid-boxes)
 
+!Yao: Stratosphere flag (same as used in ukca_hetero_mod)
+LOGICAL, INTENT(IN) :: L_stratosphere(row_length, rows, model_levels)
+
 ! Local variables
 
 ! Caution - pointers to TYPE glomap_variables%
@@ -628,6 +632,8 @@ REAL :: seg_fconv_conv(nbox)
 REAL :: seg_height(nbox)
 ! Diagnostic to hold heterogeneous rates for tropospheric chemistry
 REAL :: seg_het_rates(nbox * nhet)
+!Yao: Flag to indicate stratospheric points
+LOGICAL :: seg_stratflag(nbox)
 ! Height of boundary-layer in gridbox vertical-column
 REAL :: seg_htpblg(nbox)
 ! Fraction of horizontal gridbox area covered by land
@@ -1259,6 +1265,7 @@ IF ( ( glomap_config%i_ukca_activation_scheme == i_ukca_activation_arg )       &
   drydiam(:, :, :, :) = 0.0
 END IF
 
+! Yao declares L_stratosphere as SHARED
 !
 ! OpenMP parallel region starts here (loop later around IK segments)
 !
@@ -1354,7 +1361,8 @@ END IF
 !$OMP rainout_on, rgas, rh3d, rh3d_clr, root2, row_length, rows,               &
 !$OMP sea_ice_frac, scale_delso2, sigmag, stride_s, temp, u_s,                 &
 !$OMP ukca_config, ukcaD1codes, verbose, verbose_local,                        &
-!$OMP wetdp_diag, wetox_in_aer, z0m, z_half_alllevs, zbl)                      &
+!$OMP wetdp_diag, wetox_in_aer, z0m, z_half_alllevs, zbl,                      &
+!$OMP L_stratosphere)                                                          &
 !$OMP     PRIVATE(cmessage, dp0, errcode,                                      &
 !$OMP             ifirst, i, i_end, i_end_cp, i_start, i_start_cp,             &
 !$OMP             ic, icp, ik, itra, iaer, imode, j, jl, jl2, jv, k,           &
@@ -1375,7 +1383,7 @@ END IF
 !$OMP             seg_sarea, seg_seaice, seg_sm, seg_surtp, seg_t,             &
 !$OMP             seg_tr_rs, seg_tsqrt, seg_ustr, seg_v1d_tmp, seg_vba,        &
 !$OMP             seg_vconc, seg_vfac, seg_wetdp, seg_wetrp, seg_wvol,         &
-!$OMP             seg_zh2o2, seg_zho2, seg_znotg, seg_zo3,                     &
+!$OMP             seg_zh2o2, seg_zho2, seg_znotg, seg_zo3, seg_stratflag,      &
 !$OMP             y)
 
 ! dealing with non-uniform segments
@@ -1523,6 +1531,8 @@ DO ik = 1, nseg
 
   CALL extract_seg(lb, ncs, nbs, stride_s, model_levels,                       &
                    z_half_alllevs(1, 1, 1), seg_height(1))
+  CALL extract_seg_logical(lb, ncs, nbs, stride_s, model_levels,               &
+                           L_stratosphere(1, 1, 1), seg_stratflag(1))
 
   ! GM added code here to only set cloud fraction > 0 if in low cloud
   !    here low cloud is defined as being cloud with p>=680hPa
@@ -2284,9 +2294,11 @@ DO ik = 1, nseg
         ! So multiply by 1.0e+4 to convert from m^2 / cm^3 to cm^2 / cm^3
         seg_sarea(jl2) = pi * 1.0e+4 * seg_nd(jl2) * (seg_wetdp(jl2)**2) *     &
                          y(imode)
+
         ! Yao calculate the wet radius for the trop_hetchem module
         ! multiply by 100.0 to convert wet radius from m to cm
         seg_wetrp(jl2) = seg_wetdp(jl2) * 0.5 * 100.0
+
       END DO
     END IF     ! mode(imode)
   END DO       ! imode = 1, nmodes
@@ -2423,8 +2435,9 @@ DO ik = 1, nseg
 
     ! Yao change the input from wetdp to wetrp as the trop_hetchem needs wet radius
     CALL ukca_trop_hetchem(nbs,nhet, seg_t,seg_rh, seg_aird,                   &
-                           seg_pvol, seg_wetrp, seg_sarea, seg_het_rates)
- 
+                           seg_pvol, seg_wetrp, seg_sarea, seg_stratflag,      &
+                           seg_het_rates)
+
     ! Now copy the het_rates into the all_ntp array
     CALL select_array_segment(nbs, 1,  ihet_n2o5, i_start, i_end)
     i = name2ntpindex('het_n2o5  ')
@@ -5102,6 +5115,41 @@ DO ic = 1, ncol           ! loop over columns on the segment
 END DO
 IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName, zhook_out, zhook_handle)
 END SUBROUTINE extract_seg
+!
+SUBROUTINE extract_seg_logical(lbase, ncol, nb, stride, nl, a, b)
+! Yao: This puts the elements of a 3D logical array and packs it into a segment (of columns)
+IMPLICIT NONE
+INTEGER,INTENT(IN) :: lbase   ! Address of base of first column in segment
+INTEGER,INTENT(IN) :: ncol    ! Number of columns in this segment
+INTEGER,INTENT(IN) :: nb      ! The number of boxes in this segment
+INTEGER,INTENT(IN) :: stride  ! The number of columns on the MPI task
+INTEGER,INTENT(IN) :: nl      ! The number of model levels
+LOGICAL,INTENT(IN) :: a(stride*nl)    ! the 3D data from which a column is taken
+LOGICAL,INTENT(IN OUT) :: b(nb)       ! segment made up from columns
+
+! local loop iterators
+INTEGER :: ic, l, ia, ib
+
+INTEGER(KIND=jpim), PARAMETER :: zhook_in  = 0
+INTEGER(KIND=jpim), PARAMETER :: zhook_out = 1
+REAL(KIND=jprb)               :: zhook_handle
+
+CHARACTER(LEN=*), PARAMETER :: RoutineName = 'EXTRACT_SEG_LOGICAL'
+IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName, zhook_in, zhook_handle)
+ia = lbase                ! the address of base of 1st column on segment
+ib = 1
+
+DO ic = 1, ncol           ! loop over columns on the segment
+  DO l = 1, nl            ! climb a column
+    b(ib) = a(ia)         ! copy the data into the shorter vector
+    ib = ib + 1           ! next location in segment
+    ia = ia + stride      ! next location in unrolled 3D array
+  END DO
+  ia = lbase + ic         ! start of base of next column
+END DO
+IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName, zhook_out, zhook_handle)
+END SUBROUTINE extract_seg_logical
+!Yao:finish extracting seg_stratflag
 !
 SUBROUTINE insert_seg(lbase, ncol, nb, stride, nl, b, a)
 ! This subroutine puts the elements of the segment vector back into the 3D array

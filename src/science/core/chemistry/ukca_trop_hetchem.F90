@@ -83,7 +83,7 @@ CHARACTER(LEN=*), PARAMETER, PRIVATE :: ModuleName='UKCA_TROP_HETCHEM_MOD'
 CONTAINS
 
 SUBROUTINE ukca_trop_hetchem(nbox, nhet, temp, rh, aird, pvol,                 &
-                             wetdp, sarea, het_rates)
+                             wetdp, sarea, stratflag, het_rates)
 
 IMPLICIT NONE
 
@@ -100,6 +100,7 @@ REAL, INTENT(IN)    :: pvol(nbox,nmodes,glomap_variables%ncp)
 ! .. solution volume according to fraction of total mass (including water)
 REAL, INTENT(IN)    :: wetdp(nbox,nmodes)   ! Mean wet radius for the mode [cm]
 REAL, INTENT(IN)    :: sarea(nbox,nmodes)   ! Surface area concentn. [cm^2/cm^3]
+LOGICAL, INTENT(IN) :: stratflag(nbox)      ! Yao True for cells in stratosphere
 REAL, INTENT(OUT)   :: het_rates(nbox,nhet) ! rate coefficients
 
 ! Local variables
@@ -288,11 +289,15 @@ DO imode=1,nmodes
   IF (mode(imode)) THEN
     DO icp=1,ncp
       IF ( (component(imode,icp)) .AND. (icp /= cp_nh4) ) THEN
-        ! error trap for zero totals volumes to prevent NaN in frac_vol
+        ! Yao add Steven's error trap for zero totals volumes to prevent NaN in frac_vol
  	WHERE (total_vol(:,imode) <= 0.0)
- 	      total_vol(:,imode) = 1e-60
+          total_vol(:,imode) = 1e-60
         END WHERE
-
+        WRITE(umMessage,'(A,2I0,3E15.6)')                                      &
+                      'total_vol_2: ',imode,icp,MAXVAL(total_vol(:,imode)),    &
+                      MINVAL(total_vol(:,imode)),                              &
+                      SUM(total_vol(:,imode))/SIZE(total_vol(:,imode))
+        CALL umPrint(umMessage,src='ukca_trop_hetchem')
         frac_vol(:,imode,icp) = pvol(:,imode,icp) /                            &
                                      total_vol(:,imode)
         IF (PrintStatus >= PrStatus_Diag) THEN
@@ -418,6 +423,12 @@ DO i=1,nhet
   END DO
 END DO
 
+! Yao: Explicitly zero out N2O5 rates for stratospheric points to ensure
+!      tropospheric N2O5 reactions do not occur in stratosphere
+!      HO2 reactions are allowed in stratosphere
+WHERE (stratflag)
+  het_rates(:,ihet_n2o5) = 0.0e0
+END WHERE
 
 IF (PrintStatus >= PrStatus_Diag) THEN
   WRITE(umMessage,'(A,3E15.6)')                                                &
