@@ -129,7 +129,7 @@ REAL, PARAMETER, PUBLIC :: yield_het_hno3  = (2.0 - yield_het_clno2)
 ! Adopted from CESM2-SLH (clno2_yield_Erin)
 REAL, PARAMETER, PUBLIC :: yield_het_clno2_cyc = 0.138
 !
-REAL, PARAMETER :: small_conc = 1000.0
+REAL, PARAMETER :: small_conc = 10.0
 
 INTEGER    :: errcode            ! Error code
 
