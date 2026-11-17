@@ -8799,16 +8799,13 @@ asad_flux_defn('RXN',stash_n2o5_ssa,'H',.FALSE.,0,4,                           &
 ]
 
 TYPE(asad_flux_defn), PARAMETER, PUBLIC ::                                     &
-                         asad_trophet_ssa_n2o5(3) = [                          &
+                         asad_trophet_ssa_n2o5(2) = [                          &
 asad_flux_defn('RXN',50357,'H',.FALSE.,0,3,                                    &
 ['N2O5      ','          '],                            & ! Trophet H31
-['NULL3     ','          ','          ','          ']),                        &
-asad_flux_defn('RXN',50358,'H',.FALSE.,0,4,                                    &
-['N2O5      ','          '],                            & ! Trophet H32
-['HONO2     ','N2O5      ','          ','          ']),                        &
-asad_flux_defn('RXN',50359,'H',.FALSE.,0,6,                                    &
-['N2O5      ','HCl       '],                            & ! Trophet H33
-['HONO2     ','N2O5      ','ClNO2     ','          '])                         &
+['HONO2     ','          ','          ','          ']),                        &
+asad_flux_defn('RXN',50358,'H',.FALSE.,0,5,                                    &
+['N2O5      ','HCl       '],                            & ! Trophet H32
+['HONO2     ','ClNO2     ','          ','          '])                         &
 ]
 
 
@@ -8990,7 +8987,7 @@ asad_flux_defn('RXN',50500,'J',.FALSE.,0,5,                                    &
 ! Trop het'H' need +1 extra surface species in the count of species
 ! 50999-50995 items are reserved, so add fluxes to 991-994 50995
 TYPE(asad_flux_defn), PARAMETER, PUBLIC ::                                     &
-                         het_chem_strattrop(5) = [                             &
+                         het_chem_strattrop(4) = [                             &
 asad_flux_defn('RXN',50989,'H',.FALSE.,0,4,                                    &
 ['ClONO2    ','H2O       '],                            & ! ClONO2-H2O H01
 ['HOCl      ','HONO2     ','          ','          ']),                        &
@@ -9003,9 +9000,6 @@ asad_flux_defn('RXN',50990,'H',.FALSE.,0,5,                                    &
 asad_flux_defn('RXN',50992,'H',.FALSE.,0,4,                                    &
 ['N2O5      ','H2O       '],                            & ! PSC N2O5-H2O H04
 ['HONO2     ','HONO2     ','          ','          ']),                        &
-asad_flux_defn('RXN',50993,'H',.FALSE.,0,3,                                    &
-['N2O5      ','          '],                            & ! Trophet H31
-['NULL3     ','          ','          ','          ']),                        &
 asad_flux_defn('RXN',50994,'H',.FALSE.,0,3,                                    &
 ['HO2       ','          '],                            & ! Trophet H18
 ['H2O2      ','          ','          ','          '])                         &

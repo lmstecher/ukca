@@ -121,7 +121,7 @@ INTEGER, PARAMETER, PUBLIC :: stash_brono2_ssa = 50354 ! BrONO2 -> 0.325 Br2 + 0
 INTEGER, PARAMETER, PUBLIC :: stash_hobr_ssa   = 50355 ! HOBr -> 0.325 Br2 + 0.35 BrCl
 INTEGER, PARAMETER, PUBLIC :: stash_n2o5_ssa   = 50356 ! N2O5 -> phi ClNO2 + (2-phi) HONO2 flux
 
-! Clno2 yield of N2O5 uptake on sea-salt aerosol
+! ClNO2 yield of N2O5 uptake on sea-salt aerosol
 ! N2O5 => (2 - yield_het_clno2) * HNO3 + yield_het_clno2 * ClNO2
 REAL, PARAMETER, PUBLIC :: yield_het_clno2 = 0.5
 REAL, PARAMETER, PUBLIC :: yield_het_hno3  = (2.0 - yield_het_clno2)
@@ -189,7 +189,7 @@ REAL    :: mode_gamma(nbox,nhet-2,nmodes) ! Weighted gammas for each mode
 REAL    :: mode_rate(nbox,nhet-2,nmodes)  ! First order loss rate coefficient
 REAL    :: total_sa(nbox)                 ! Total aerosol surface area
 
-REAL    :: mode_rate_dummy(nbox)             ! Dummy variable to store mode_rate
+REAL    :: mode_rate_dummy(nbox)          ! Dummy variable to store mode_rate
 
 CHARACTER(LEN=errormessagelength) :: cmessage           ! Error message
 
@@ -586,17 +586,20 @@ END DO
 IF (ukca_config%l_ukca_trophet_ssa) THEN
   DO j=1,nbox
     IF ( (n2o5_conc(j) > small_conc) .AND. (hcl_conc(j) > small_conc) ) THEN
-      ! Yield of HNO3 branch
-      het_rates(j,ihet_n2o5_prod1) = (1.0 - yield_het_clno2_cyc) * het_rates(j,ihet_n2o5)
-      ! 
+      ! Sufficient [N2O5] and [HCl]
+      ! k_n2o5_prod2 = yield * k_n2o5 * min(1/[N2O5], 1/[HCl])
       IF ( n2o5_conc(j) > hcl_conc(j) ) THEN
         ! HCl limited: d[ClNO2]/dt = - rhet * [N2O5] * [HCl] / [N2O5] = - rhet * [HCl]
         ! Is this really het_rates(:,ihet_n2o5) or should this be het_rate dependent on HCl properties???
         het_rates(j,ihet_n2o5_prod2) = yield_het_clno2_cyc * het_rates(j,ihet_n2o5) / n2o5_conc(j)
       ELSE
-        ! HCl limited: d[ClNO2]/dt = - rhet * [N2O5] * [HCl] / [HCl] = - rhet * [N2O5]
+        ! N2O5 limited: d[ClNO2]/dt = - rhet * [N2O5] * [HCl] / [HCl] = - rhet * [N2O5]
         het_rates(j,ihet_n2o5_prod2) = yield_het_clno2_cyc * het_rates(j,ihet_n2o5) / hcl_conc(j)
       END IF
+      ! Reaction rate of HNO3 branch
+      ! k_n2o5 [N2O5] = k_n2o5_prod1 * [N2O5] + k_n2o5_prod2 * [N2O5] * [HCl]
+      ! k_n2o5_prod1 = k_n2o5 - k_n2o5_prod2 * [HCl]
+      het_rates(j,ihet_n2o5_prod1) = het_rates(j,ihet_n2o5) - het_rates(j,ihet_n2o5_prod2) * hcl_conc(j)
     ELSE
       ! Only HNO3 is produced
       het_rates(j,ihet_n2o5_prod1) = het_rates(j,ihet_n2o5)
@@ -675,6 +678,16 @@ IF (PrintStatus >= PrStatus_Diag) THEN
                      'rc_n2o5_ssa:  ',MAXVAL(het_rates(:,9)),                  &
                        MINVAL(het_rates(:,9)),                                 &
                        SUM(het_rates(:,9))/SIZE(het_rates(:,9))
+  CALL umPrint(umMessage,src='ukca_trop_hetchem')
+  WRITE(umMessage,'(A,3E15.6)')                                                &
+                     'rc_n2o5_prod1:  ',MAXVAL(het_rates(:,10)),               &
+                       MINVAL(het_rates(:,10)),                                &
+                       SUM(het_rates(:,10))/SIZE(het_rates(:,10))
+  CALL umPrint(umMessage,src='ukca_trop_hetchem')
+  WRITE(umMessage,'(A,3E15.6)')                                                &
+                     'rc_n2o5_prod2:  ',MAXVAL(het_rates(:,11)),               &
+                       MINVAL(het_rates(:,11)),                                &
+                       SUM(het_rates(:,11))/SIZE(het_rates(:,11))
   CALL umPrint(umMessage,src='ukca_trop_hetchem')
 END IF
 

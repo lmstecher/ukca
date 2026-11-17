@@ -51,7 +51,7 @@ USE asad_mod,        ONLY: t, p, tnd, rk, ih_o3, ih_h2o2, ih_so2,              &
                            ih_hno3, ihso3_h2o2, iho2_h, in2o5_h, ihno3_h,      &
                            iclono2_h, iclno2_h, ihocl_h,                       &
                            ibrono2_h, ihobr_h, in2o5_ssa_h,                    &
-                           in2o5_loss_h, in2o5_prod1_h, in2o5_prod2_h,         &
+                           in2o5_prod1_h, in2o5_prod2_h,                       &
                            iso3_o3, ihso3_o3, ih2o2_oh,                        &
                            ihno3_oh, spb, sph, nbrkx, nhrkx,                   &
                            jpspb, jpsph, jpeq, ih_o3_const,                    &
@@ -98,7 +98,6 @@ REAL               :: fdiss_o3(n_points) ! fractional dissociation for O3
 INTEGER            :: icode = 0         ! Error code
 CHARACTER (LEN=errormessagelength) :: cmessage          ! Error message
 CHARACTER(LEN=10)  :: prods(2)          ! Products
-CHARACTER(LEN=10)  :: prods2(3)         ! Products for reactions with 3 products
 LOGICAL, SAVE      :: first = .TRUE.    ! Identifies first call
 LOGICAL, SAVE      :: first_pass = .TRUE.    ! Identifies if thread has
                                              ! been through CRITICAL region
@@ -175,7 +174,6 @@ IF (first_pass) THEN
     in2o5_h    = 0
     iho2_h     = 0
     ihno3_h    = 0
-    in2o5_loss_h = 0
     in2o5_prod1_h = 0
     in2o5_prod2_h = 0
     in2o5_ssa_h = 0
@@ -309,22 +307,16 @@ IF (first_pass) THEN
         END IF ! ihno3_h=0 etc
 
         ! N2O5 uptake on other aerosol components for l_ukca_trophet_ssa
-        ! N2O5 loss
-        prods = ['NULL3     ','          ']
-        in2o5_loss_h = asad_findreaction( 'N2O5      ', '          ',            &
-                               prods, 2, sph, nhrkx, jphk+1, jpsph )
         ! HNO3 production
-        prods = ['HONO2     ','N2O5      ']
+        prods = ['HONO2     ','          ']
         in2o5_prod1_h = asad_findreaction( 'N2O5      ', '          ',           &
                                prods, 2, sph, nhrkx, jphk+1, jpsph )
         ! HNO3 + ClNO2 production
-        prods2 = ['HONO2     ','N2O5      ','ClNO2     ']
+        prods = ['HONO2     ','ClNO2     ']
         in2o5_prod2_h = asad_findreaction( 'N2O5      ', 'HCl       ',           &
-                               prods2, 3, sph, nhrkx, jphk+1, jpsph )
+                               prods, 2, sph, nhrkx, jphk+1, jpsph )
 
-        IF (in2o5_loss_h == 0 .OR. in2o5_prod1_h == 0 .OR. in2o5_prod2_h == 0) THEN
-          WRITE(umMessage,'(A9,I5)') 'in2o5_loss_h: ',in2o5_loss_h
-          CALL umPrint(umMessage,src='asad_hetero')
+        IF (in2o5_prod1_h == 0 .OR. in2o5_prod2_h == 0) THEN
           WRITE(umMessage,'(A9,I5)') 'in2o5_prod1_h: ',in2o5_prod1_h
           CALL umPrint(umMessage,src='asad_hetero')
           WRITE(umMessage,'(A9,I5)') 'in2o5_prod2_h: ',in2o5_prod2_h
@@ -453,10 +445,6 @@ IF (ukca_config%l_ukca_trophet_ssa) THEN
   ! N2O5 => phi * ClNO2 + (2 - phi) * HNO3 (heterogeneous)
   rk(:,in2o5_ssa_h) = rc_het(:,9)
 
-  ! N2O5 => (heterogeneous)
-  ! Total N2O5 loss is the same for l_ukca_trophet_ssa
-  rk(:,in2o5_loss_h) = rc_het(:,1)
-
   ! N2O5 => 2 HNO3 + N2O5 (heterogeneous)
   rk(:,in2o5_prod1_h) = rc_het(:,10)
 
@@ -470,7 +458,6 @@ ELSE
   IF (ibrono2_h > 0) rk(:,ibrono2_h) = 0.0
   IF (ihobr_h > 0) rk(:,ihobr_h) = 0.0
   IF (in2o5_ssa_h > 0) rk(:,in2o5_ssa_h) = 0.0
-  IF (in2o5_loss_h > 0) rk(:,in2o5_loss_h) = 0.0
   IF (in2o5_prod1_h > 0) rk(:,in2o5_prod1_h) = 0.0
   IF (in2o5_prod2_h > 0) rk(:,in2o5_prod2_h) = 0.0
 END IF

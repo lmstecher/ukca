@@ -108,7 +108,7 @@ INTEGER, PARAMETER :: ths = 4096  ! --LS add additional het. reactions on sea-sa
 
 ! Define size of master chemistry
 INTEGER, PARAMETER :: n_chch_master = 406 ! number of known species !DEST +31 DEST_I +18
-INTEGER, PARAMETER :: n_het_master  =  33 ! number of heterogeneous reactions
+INTEGER, PARAMETER :: n_het_master  =  32 ! number of heterogeneous reactions
 INTEGER, PARAMETER :: n_dry_master  = 165 ! number of dry deposition reactions !DEST +3
 INTEGER, PARAMETER :: n_wet_master  = 168 ! number of wet deposition reactions !DEST +8
 INTEGER, PARAMETER :: n_bimol_master = 1271 ! number of bimolecular reactions !DEST +58
@@ -1141,20 +1141,18 @@ rath_t1(29,'HOBr      ','          ','BrCl      ','Br2       ','          ',   &
 '          ', 0.350, 0.325, 0.000, 0.000, dest,ths,0,121),                     &
 !
 ! Alternative branching of N2O5 uptake on sea-salt aerosol
-! The sea-salt contribution is removed from heterogeneous reaction 17 / 31-33
+! The sea-salt contribution is removed from heterogeneous reaction 17 / 31+32
 ! in routine ukca_trop_hetchem which should be activated in addition
 ! to account for uptake on other aerosol components.
 rath_t1(30,'N2O5      ','          ','HONO2      ','ClNO2     ','          ',  &
 '          ', yield_het_hno3, yield_het_clno2, 0.00, 0.00, dest,ths,0,121),    &
 !
-! N2O5 loss only
-rath_t1(31,'N2O5      ','          ','NULL3      ','          ','          ',  &
-'          ', 0.000, 0.000, 0.00, 0.00, dest,ths,0,121),                       &
-! HNO3 production branch, conserves N2O5
-rath_t1(32,'N2O5      ','          ','HONO2      ','N2O5      ','          ',  &
+! N2O5 uptake on other aerosol components
+! HNO3 production branch
+rath_t1(31,'N2O5      ','          ','HONO2      ','          ','          ',  &
 '          ', 2.000, 1.000, 0.00, 0.00, dest,ths,0,121),                       &
-! ClNO2 production branch, conserves N2O5
-rath_t1(33,'N2O5      ','HCl       ','HONO2      ','N2O5      ','ClNO2     ',  &
+! ClNO2 production branch
+rath_t1(32,'N2O5      ','HCl       ','HONO2      ','ClNO2     ','          ',  &
 '          ', 0.000, 0.000, 0.00, 0.00, dest,ths,0,121)                        &
 
 ]

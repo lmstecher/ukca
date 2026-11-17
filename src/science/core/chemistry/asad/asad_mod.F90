@@ -340,8 +340,6 @@ INTEGER :: ih2o2_oh                        ! Index for H2O2 + OH reaction
 INTEGER :: ihno3_oh                        ! Index for HNO3 + OH reaction
 INTEGER :: in2o5_h                         ! Index for N2O5 => HONO2 heterog.
                                            ! reaction
-INTEGER :: in2o5_loss_h                    ! Index for N2O5 => only loss
-                                           ! heterog. reaction
 INTEGER :: in2o5_prod1_h                   ! Index for N2O5 => 2*HONO2 + N2O5
                                            ! heterog. reaction
 INTEGER :: in2o5_prod2_h                   ! Index for N2O5 + HCl => HONO2 + ClNO2 + N2O5
