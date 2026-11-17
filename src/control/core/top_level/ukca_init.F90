@@ -971,11 +971,11 @@ IF (ukca_config%i_ukca_chem /= i_ukca_chem_off .AND.                           &
 END IF
 
 ! --LS Make sure additional het. chemistry on sea-salt aerosol
-! is only used with StratTrop and when l_ukca_trophet is True
+! is only used with DEST and when l_ukca_trophet is True
 IF (ukca_config%l_ukca_trophet_ssa) THEN
-  IF (ukca_config%i_ukca_chem /= i_ukca_chem_strattrop) THEN
+  IF (ukca_config%i_ukca_chem /= i_ukca_chem_deststrattrop) THEN
     WRITE(cmessage,'(A)')                                                      &
-       ' l_ukca_trophet_ssa can only be TRUE with ST'
+       ' l_ukca_trophet_ssa can only be TRUE with DEST'
     errcode = 50
     CALL ereport(routinename,errcode,cmessage)
   END IF
