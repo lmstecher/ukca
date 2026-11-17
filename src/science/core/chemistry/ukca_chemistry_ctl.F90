@@ -201,7 +201,7 @@ REAL :: zq(theta_field_size)            ! 1-D water vapour vmr
 REAL :: co2_1d(theta_field_size)        ! 1-D CO2
 REAL :: zprt1d(theta_field_size,jppj)   ! 1-D photolysis rates for ASAD
 REAL :: zdryrt2(theta_field_size, jpdd) ! dry dep rate
-REAL :: rc_het(theta_field_size,4)      ! heterog rates for trop chem !--LS +2
+REAL :: rc_het(theta_field_size,6)      ! heterog rates for trop chem !--LS +4
 
 ! Full ntp array
 REAL :: ntp_data(tot_n_pnts,dim_ntp)
@@ -409,9 +409,14 @@ DO k=1,model_levels
     ! ClONO2
     l = name2ntpindex('het_clono2')
     rc_het(:,4) = ntp_data(kcs:kce,l)
+    ! ClNO2
+    l = name2ntpindex('het_clno2')
+    rc_het(:,5) = ntp_data(kcs:kce,l)
+    ! HOCl
+    l = name2ntpindex('het_hocl')
+    rc_het(:,6) = ntp_data(kcs:kce,l)
   ELSE
-    rc_het(:,3) = 0.0
-    rc_het(:,4) = 0.0
+    rc_het(:,3:6) = 0.0
   END IF
 
   za(:) = so4_sa(kcs:kce)

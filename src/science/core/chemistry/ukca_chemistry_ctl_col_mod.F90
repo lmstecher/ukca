@@ -213,7 +213,7 @@ REAL :: co2_1d(model_levels)      ! 1-D CO2 vmr
 REAL :: zprt1d(model_levels,jppj) ! 1-D photolysis rates for ASAD
 REAL :: zdryrt2(model_levels, jpdd)               ! dry dep rate
 REAL :: zwetrt2(model_levels, jpdw)               ! wet dep rat
-REAL :: rc_het(model_levels,4)                ! heterog rates for trop chem !--LS +2
+REAL :: rc_het(model_levels,6)                ! heterog rates for trop chem !--LS +4
 REAL :: H_plus_2d_arr(theta_field_size,model_levels) ! 2-D pH array to use in
                                                      ! wet deposition
 REAL :: H_plus_1d_arr(model_levels)  ! 1-D pH array to use in chemical solvers
@@ -460,9 +460,14 @@ DO i=1,rows
          ! ClONO2
          l = name2ntpindex('het_clono2')
          rc_het(:,4) = all_ntp(l)%data_3d(j,i,:)
+         ! ClNO2
+         l = name2ntpindex('het_clno2')
+         rc_het(:,5) = all_ntp(l)%data_3d(j,i,:)
+         ! HOCl
+         l = name2ntpindex('het_hocl')
+         rc_het(:,6) = all_ntp(l)%data_3d(j,i,:)
       ELSE
-         rc_het(:,3) = 0.0
-         rc_het(:,4) = 0.0
+         rc_het(:,3:6) = 0.0
       END IF
 
       have_nat1d(:) = have_nat3d(j,i,:)
