@@ -8798,6 +8798,20 @@ asad_flux_defn('RXN',stash_n2o5_ssa,'H',.FALSE.,0,4,                           &
 ['HONO2     ','ClNO2     ','          ','          '])                         &
 ]
 
+TYPE(asad_flux_defn), PARAMETER, PUBLIC ::                                     &
+                         asad_trophet_ssa_n2o5(3) = [                          &
+asad_flux_defn('RXN',50357,'H',.FALSE.,0,3,                                    &
+['N2O5      ','          '],                            & ! Trophet H31
+['NULL3     ','          ','          ','          ']),                        &
+asad_flux_defn('RXN',50358,'H',.FALSE.,0,4,                                    &
+['N2O5      ','          '],                            & ! Trophet H32
+['HONO2     ','N2O5      ','          ','          ']),                        &
+asad_flux_defn('RXN',50359,'H',.FALSE.,0,6,                                    &
+['N2O5      ','HCl       '],                            & ! Trophet H33
+['HONO2     ','N2O5      ','ClNO2     ','          '])                         &
+]
+
+
 ! DEST
 ! Heterogeneous reactions in the stratospehere and PSC1 and PSC2
 ! 
@@ -9087,6 +9101,7 @@ TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_halocarbon_wetdep(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_halocarbon_drydep(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_halocarbon_rxn_fluxes(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_trophet_ssa(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_trophet_ssa_n2o5(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_het_chem_strattrop(:) !Yao
 
 INTEGER :: p1                   ! start position in asad_chemical_fluxes array
@@ -9272,6 +9287,9 @@ IF (ukca_config%l_ukca_strattrop .OR. ukca_config%l_ukca_deststrattrop) THEN
     IF (ukca_config%l_ukca_trophet_ssa) THEN
       ALLOCATE(aa_trophet_ssa(SIZE(asad_trophet_ssa)))
       aa_trophet_ssa = asad_trophet_ssa
+      !
+      ALLOCATE(aa_trophet_ssa_n2o5(SIZE(asad_trophet_ssa_n2o5)))
+      aa_trophet_ssa_n2o5 = asad_trophet_ssa_n2o5
     END IF
   END IF
  
@@ -9582,7 +9600,9 @@ IF (ALLOCATED(aa_dest_halocarbon_drydep))                                      &
 IF (ALLOCATED(aa_dest_halocarbon_rxn_fluxes))                                  &
    n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_halocarbon_rxn_fluxes)
 IF (ALLOCATED(aa_trophet_ssa))                                                 &
-   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_trophet_ssa)
+     n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_trophet_ssa)
+IF (ALLOCATED(aa_trophet_ssa_n2o5))                                            &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_trophet_ssa_n2o5)
 IF (ALLOCATED(aa_het_chem_strattrop))                                          &
    n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_het_chem_strattrop)
 
@@ -9759,6 +9779,11 @@ IF (ALLOCATED(aa_trophet_ssa)) THEN
   asad_chemical_fluxes(p1:p2) = aa_trophet_ssa(:)
   p1 = p2 + 1
 END IF
+IF (ALLOCATED(aa_trophet_ssa_n2o5)) THEN
+  p2 = p1 + SIZE(aa_trophet_ssa_n2o5) - 1
+  asad_chemical_fluxes(p1:p2) = aa_trophet_ssa_n2o5(:)
+  p1 = p2 + 1
+END IF
 
 IF (p2 /= n_chemical_fluxes) THEN
   cmessage = ' n_chemical_fluxes and p2 are different'
@@ -9812,6 +9837,7 @@ IF (printstatus > PrStatus_Normal) THEN
 END IF
 
 ! Deallocate the generic arrays
+IF (ALLOCATED(aa_trophet_ssa_n2o5))      DEALLOCATE(aa_trophet_ssa_n2o5)
 IF (ALLOCATED(aa_trophet_ssa))           DEALLOCATE(aa_trophet_ssa)
 IF (ALLOCATED(aa_het_chem_strattrop))    DEALLOCATE(aa_het_chem_strattrop)
 IF (ALLOCATED(aa_ch4_ste))               DEALLOCATE(aa_ch4_ste)
