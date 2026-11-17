@@ -37,6 +37,15 @@
 !    * cal_hocl:   Function to compute gamma sticking factor for
 !                  HOCl uptake on sea-salt aerosol
 !
+!    * cal_brono2: Function to compute gamma sticking factor for
+!                  BrONO2 uptake on sea-salt aerosol
+!
+!    * cal_brno2:  Function to compute gamma sticking factor for
+!                  BrNO2 uptake on sea-salt aerosol
+!
+!    * cal_hobr:   Function to compute gamma sticking factor for
+!                  HOBr uptake on sea-salt aerosol
+!
 !    * cal_loss1k: Function to calculate the first order loss rate of
 !                  species on wet aerosol surface.
 !
@@ -58,7 +67,8 @@ MODULE ukca_trop_hetchem_mod
 
 USE ukca_config_constants_mod, ONLY: rmol, avogadro
 USE ukca_constants,       ONLY: pi, m_ho2, m_n2o5, m_hno3, m_clono2,           &
-                                m_clno2, m_hocl, m_air
+                                m_clno2, m_hocl, m_brono2, m_brno2, m_hobr,    &
+                                m_air
 
 USE ukca_mode_setup,      ONLY: nmodes,                                        &
                                 cp_su, cp_bc, cp_oc, cp_cl,                    &
@@ -91,6 +101,12 @@ INTEGER, PARAMETER, PUBLIC :: ihet_clono2_ssa = 4
 INTEGER, PARAMETER, PUBLIC :: ihet_clno2_ssa = 5
 ! 6. Index for reaction of HOCl on sea-salt aerosol
 INTEGER, PARAMETER, PUBLIC :: ihet_hocl_ssa = 6
+! 7. Index for reaction of BrONO2 on sea-salt aerosol
+INTEGER, PARAMETER, PUBLIC :: ihet_brono2_ssa = 7
+! 8. Index for reaction of BrNO2 on sea-salt aerosol
+INTEGER, PARAMETER, PUBLIC :: ihet_brno2_ssa = 8
+! 9. Index for reaction of HOCl on sea-salt aerosol
+INTEGER, PARAMETER, PUBLIC :: ihet_hobr_ssa = 9
 
 INTEGER    :: errcode            ! Error code
 
@@ -221,6 +237,9 @@ molec_weight(ihet_hno3_ssa)   = m_hno3
 molec_weight(ihet_clono2_ssa) = m_clono2
 molec_weight(ihet_clno2_ssa)  = m_clno2
 molec_weight(ihet_hocl_ssa)   = m_hocl
+molec_weight(ihet_brono2_ssa) = m_brono2
+molec_weight(ihet_brno2_ssa)  = m_brno2
+molec_weight(ihet_hobr_ssa)   = m_hobr
 IF (ANY(molec_weight > 1.0e5)) THEN
   cmessage = ' Molecular weights not defined for all cases'
   errcode = 1
@@ -293,6 +312,33 @@ DO i=1,nhet
   ELSE IF ( i == ihet_hocl_ssa ) THEN
     ! Only sea-salt component
     sticking_cf(:,i,cp_cl) = cal_hocl(cp_cl, nbox)
+    IF (PrintStatus >= PrStatus_Diag) THEN
+      WRITE(umMessage,'(2I0,3E15.6)') i,cp_cl,MAXVAL(sticking_cf(:,i,cp_cl)), &
+           MINVAL(sticking_cf(:,i,cp_cl)),                                    &
+           SUM(sticking_cf(:,i,cp_cl))/SIZE(sticking_cf(:,i,cp_cl))
+      CALL umPrint(umMessage,src='ukca_trop_hetchem')
+    END IF
+  ELSE IF ( i == ihet_brono2_ssa ) THEN
+    ! Only sea-salt component
+    sticking_cf(:,i,cp_cl) = cal_brono2(cp_cl, nbox)
+    IF (PrintStatus >= PrStatus_Diag) THEN
+      WRITE(umMessage,'(2I0,3E15.6)') i,cp_cl,MAXVAL(sticking_cf(:,i,cp_cl)), &
+           MINVAL(sticking_cf(:,i,cp_cl)),                                    &
+           SUM(sticking_cf(:,i,cp_cl))/SIZE(sticking_cf(:,i,cp_cl))
+      CALL umPrint(umMessage,src='ukca_trop_hetchem')
+    END IF
+  ELSE IF ( i == ihet_brno2_ssa ) THEN
+    ! Only sea-salt component
+    sticking_cf(:,i,cp_cl) = cal_brno2(cp_cl, nbox)
+    IF (PrintStatus >= PrStatus_Diag) THEN
+      WRITE(umMessage,'(2I0,3E15.6)') i,cp_cl,MAXVAL(sticking_cf(:,i,cp_cl)), &
+           MINVAL(sticking_cf(:,i,cp_cl)),                                    &
+           SUM(sticking_cf(:,i,cp_cl))/SIZE(sticking_cf(:,i,cp_cl))
+      CALL umPrint(umMessage,src='ukca_trop_hetchem')
+    END IF
+  ELSE IF ( i == ihet_hobr_ssa ) THEN
+    ! Only sea-salt component
+    sticking_cf(:,i,cp_cl) = cal_hobr(cp_cl, nbox)
     IF (PrintStatus >= PrStatus_Diag) THEN
       WRITE(umMessage,'(2I0,3E15.6)') i,cp_cl,MAXVAL(sticking_cf(:,i,cp_cl)), &
            MINVAL(sticking_cf(:,i,cp_cl)),                                    &
@@ -415,7 +461,9 @@ DO i=1,nhet
     IF (mode(imode)) THEN
       !--LS Calculation of rates for het. reactions on sea-salt aerosol
       IF ( i == ihet_hno3_ssa .OR. i == ihet_clono2_ssa .OR.                   &
-           i == ihet_clno2_ssa .OR. i == ihet_hocl_ssa ) THEN
+           i == ihet_clno2_ssa .OR. i == ihet_hocl_ssa .OR.                    &
+           i == ihet_brono2_ssa .OR. i == ihet_brno2_ssa .OR.                  &
+           i == ihet_hobr_ssa) THEN
         ! Only calculate if additional het. reactions switched on
         IF (ukca_config%l_ukca_trophet_ssa) THEN
           ! Only do for modes with sea-salt aerosol
@@ -508,6 +556,21 @@ IF (PrintStatus >= PrStatus_Diag) THEN
                      'rc_hocl:  ',MAXVAL(het_rates(:,6)),                      &
                        MINVAL(het_rates(:,6)),                                 &
                        SUM(het_rates(:,6))/SIZE(het_rates(:,6))
+  CALL umPrint(umMessage,src='ukca_trop_hetchem')
+  WRITE(umMessage,'(A,3E15.6)')                                                &
+                     'rc_brono2:  ',MAXVAL(het_rates(:,7)),                    &
+                       MINVAL(het_rates(:,7)),                                 &
+                       SUM(het_rates(:,7))/SIZE(het_rates(:,7))
+  CALL umPrint(umMessage,src='ukca_trop_hetchem')
+  WRITE(umMessage,'(A,3E15.6)')                                                &
+                     'rc_brno2:  ',MAXVAL(het_rates(:,8)),                     &
+                       MINVAL(het_rates(:,8)),                                 &
+                       SUM(het_rates(:,8))/SIZE(het_rates(:,8))
+  CALL umPrint(umMessage,src='ukca_trop_hetchem')
+  WRITE(umMessage,'(A,3E15.6)')                                                &
+                     'rc_hobr:  ',MAXVAL(het_rates(:,9)),                      &
+                       MINVAL(het_rates(:,9)),                                 &
+                       SUM(het_rates(:,9))/SIZE(het_rates(:,9))
   CALL umPrint(umMessage,src='ukca_trop_hetchem')
 
 END IF
@@ -1216,6 +1279,195 @@ END SELECT
 IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
 RETURN
 END FUNCTION cal_hocl
+
+! ===============================================================
+!                BrONO2   F U N C T I O N
+! ===============================================================
+
+!================================================================
+! Function BrONO2 computes the GAMMA sticking factor for
+! reaction BrONO2 => 0.35 BrCl + 0.325 Br2 on sea-salt aerosol.
+!
+! NOTES: only used for sea-salt component
+!================================================================
+
+FUNCTION cal_brono2(aerotype, nbox)
+IMPLICIT NONE
+
+! Arguments
+INTEGER, INTENT(IN) :: aerotype         ! # denoting aerosol cpt
+INTEGER, INTENT(IN) :: nbox             ! No of points
+
+! Function return value
+REAL :: cal_brono2(nbox)
+
+CHARACTER(LEN=errormessagelength) :: cmessage ! Error message
+
+INTEGER(KIND=jpim), PARAMETER :: zhook_in  = 0
+INTEGER(KIND=jpim), PARAMETER :: zhook_out = 1
+REAL(KIND=jprb)               :: zhook_handle
+
+! dummy loop variable
+INTEGER :: i
+
+CHARACTER(LEN=*), PARAMETER :: RoutineName='CAL_BRONO2'
+
+IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+
+! Special handling for various aerosols
+SELECT CASE ( aerotype )
+  !----------------
+  ! Sea salt
+  ! accum & coarse
+  !----------------
+CASE ( cp_cl )
+   !===========================================================
+   ! Constant uptake coefficient used in TOMCAT
+   ! Hossaini et al., 2016
+   ! J. Geophys. Res. Atmos., 2016, 121, 14
+   !===========================================================
+   cal_brono2(:) = 0.08
+
+CASE DEFAULT
+  cmessage='Unknown aerosol surface for BrONO2 uptake on sea-salt aerosol'
+  WRITE(umMessage,'(A)') cmessage,' aerotype=',aerotype
+  CALL umPrint(umMessage,src='ukca_trop_hetchem')
+  WRITE(umMessage,'(A,I0)') 'AEROSOL TYPE =',aerotype
+  CALL umPrint(umMessage,src='ukca_trop_hetchem')
+  errcode = aerotype
+  CALL ereport('UKCA_TROP_HETCHEM_MOD:CAL_BRONO2',errcode,cmessage)
+
+END SELECT
+
+IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+RETURN
+END FUNCTION cal_brono2
+
+! ===============================================================
+!                BrNO2   F U N C T I O N
+! ===============================================================
+
+!================================================================
+! Function BrNO2 computes the GAMMA sticking factor for
+! reaction BrNO2 => 0.35 BrCl + 0.325 Br2 on sea-salt aerosol.
+!
+! NOTES: only used for sea-salt component
+!================================================================
+
+FUNCTION cal_brno2(aerotype, nbox)
+IMPLICIT NONE
+
+! Arguments
+INTEGER, INTENT(IN) :: aerotype         ! # denoting aerosol cpt
+INTEGER, INTENT(IN) :: nbox             ! No of points
+
+! Function return value
+REAL :: cal_brno2(nbox)
+
+CHARACTER(LEN=errormessagelength) :: cmessage ! Error message
+
+INTEGER(KIND=jpim), PARAMETER :: zhook_in  = 0
+INTEGER(KIND=jpim), PARAMETER :: zhook_out = 1
+REAL(KIND=jprb)               :: zhook_handle
+
+! dummy loop variable
+INTEGER :: i
+
+CHARACTER(LEN=*), PARAMETER :: RoutineName='CAL_BRNO2'
+
+IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+
+! Special handling for various aerosols
+SELECT CASE ( aerotype )
+  !----------------
+  ! Sea salt
+  ! accum & coarse
+  !----------------
+CASE ( cp_cl )
+   !===========================================================
+   ! Constant uptake coefficient used in TOMCAT
+   ! Hossaini et al., 2016
+   ! J. Geophys. Res. Atmos., 2016, 121, 14
+   !===========================================================
+   cal_brno2(:) = 0.04
+
+CASE DEFAULT
+  cmessage='Unknown aerosol surface for BrNO2 uptake on sea-salt aerosol'
+  WRITE(umMessage,'(A)') cmessage,' aerotype=',aerotype
+  CALL umPrint(umMessage,src='ukca_trop_hetchem')
+  WRITE(umMessage,'(A,I0)') 'AEROSOL TYPE =',aerotype
+  CALL umPrint(umMessage,src='ukca_trop_hetchem')
+  errcode = aerotype
+  CALL ereport('UKCA_TROP_HETCHEM_MOD:CAL_BRNO2',errcode,cmessage)
+
+END SELECT
+
+IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+RETURN
+END FUNCTION cal_brno2
+
+! ===============================================================
+!                HOBr   F U N C T I O N
+! ===============================================================
+
+!================================================================
+! Function HOBr computes the GAMMA sticking factor for
+! reaction HOBr => 0.35 BrCl + 0.325 Br2 on sea-salt aerosol.
+!
+! NOTES: only used for sea-salt component
+!================================================================
+
+FUNCTION cal_hobr(aerotype, nbox)
+IMPLICIT NONE
+
+! Arguments
+INTEGER, INTENT(IN) :: aerotype         ! # denoting aerosol cpt
+INTEGER, INTENT(IN) :: nbox             ! No of points
+
+! Function return value
+REAL :: cal_hobr(nbox)
+
+CHARACTER(LEN=errormessagelength) :: cmessage ! Error message
+
+INTEGER(KIND=jpim), PARAMETER :: zhook_in  = 0
+INTEGER(KIND=jpim), PARAMETER :: zhook_out = 1
+REAL(KIND=jprb)               :: zhook_handle
+
+! dummy loop variable
+INTEGER :: i
+
+CHARACTER(LEN=*), PARAMETER :: RoutineName='CAL_HOBR'
+
+IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+
+! Special handling for various aerosols
+SELECT CASE ( aerotype )
+  !----------------
+  ! Sea salt
+  ! accum & coarse
+  !----------------
+CASE ( cp_cl )
+   !===========================================================
+   ! Constant uptake coefficient used in TOMCAT
+   ! Hossaini et al., 2016
+   ! J. Geophys. Res. Atmos., 2016, 121, 14
+   !===========================================================
+   cal_hobr(:) = 0.1
+
+CASE DEFAULT
+  cmessage='Unknown aerosol surface for HOBr uptake on sea-salt aerosol'
+  WRITE(umMessage,'(A)') cmessage,' aerotype=',aerotype
+  CALL umPrint(umMessage,src='ukca_trop_hetchem')
+  WRITE(umMessage,'(A,I0)') 'AEROSOL TYPE =',aerotype
+  CALL umPrint(umMessage,src='ukca_trop_hetchem')
+  errcode = aerotype
+  CALL ereport('UKCA_TROP_HETCHEM_MOD:CAL_HOBR',errcode,cmessage)
+
+END SELECT
+
+IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+RETURN
+END FUNCTION cal_hobr
 !--LS
 
 ! =========================================================================

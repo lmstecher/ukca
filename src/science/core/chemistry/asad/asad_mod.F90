@@ -350,6 +350,12 @@ INTEGER :: iclno2_h                        ! Index for ClNO2 => Cl2 heterog.
                                            ! reaction
 INTEGER :: ihocl_h                         ! Index for HOCl => Cl2 heterog.
                                            ! reaction
+INTEGER :: ibrono2_h                       ! Index for BrONO2 => 0.35 BrCl + 0.325 Br2
+                                           ! heterog. reaction
+INTEGER :: ibrno2_h                        ! Index for BrNO2 => 0.35 BrCl + 0.325 Br2
+                                           ! heterog. reaction
+INTEGER :: ihobr_h                         ! Index for HOBr => 0.35 BrCl + 0.325 Br2
+                                           ! heterog. reaction
 INTEGER :: jsro2                           ! Index for summed RO2 concentration
 
 LOGICAL :: ljacx

@@ -483,6 +483,7 @@ REAL, PARAMETER :: m_bro        =  96.0
 REAL, PARAMETER :: m_hobr       =  97.0
 REAL, PARAMETER :: m_brcl       = 115.5
 REAL, PARAMETER :: m_brono2     = 142.0
+REAL, PARAMETER :: m_brno2      = 125.91
 REAL, PARAMETER :: m_cf2clcfcl2 = 187.5
 REAL, PARAMETER :: m_chf2cl     =  86.5
 REAL, PARAMETER :: m_meccl3     = 133.5

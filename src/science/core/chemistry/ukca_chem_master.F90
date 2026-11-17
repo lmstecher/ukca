@@ -107,7 +107,7 @@ INTEGER, PARAMETER :: ths = 4096  ! --LS add additional het. reactions on sea-sa
 
 ! Define size of master chemistry
 INTEGER, PARAMETER :: n_chch_master = 406 ! number of known species !DEST +31 DEST_I +18
-INTEGER, PARAMETER :: n_het_master  =  27 ! number of heterogeneous reactions
+INTEGER, PARAMETER :: n_het_master  =  30 ! number of heterogeneous reactions
 INTEGER, PARAMETER :: n_dry_master  = 165 ! number of dry deposition reactions !DEST +3
 INTEGER, PARAMETER :: n_wet_master  = 168 ! number of wet deposition reactions !DEST +8
 INTEGER, PARAMETER :: n_bimol_master = 1272 ! number of bimolecular reactions !DEST +59
@@ -1132,7 +1132,13 @@ rath_t1(25,'ClONO2    ','          ','Cl2       ','          ','          ',   &
 rath_t1(26,'ClNO2     ','          ','Cl2       ','          ','          ',   &
 '          ', 0.000, 0.000, 0.000, 0.000, dest,ths,0,121),                     &
 rath_t1(27,'HOCl      ','          ','Cl2       ','          ','          ',   &
-'          ', 0.000, 0.000, 0.000, 0.000, dest,ths,0,121)                      &
+'          ', 0.000, 0.000, 0.000, 0.000, dest,ths,0,121),                     &
+rath_t1(28,'BrONO2    ','          ','BrCl      ','Br2       ','          ',   &
+'          ', 0.350, 0.325, 0.000, 0.000, dest,ths,0,121),                     &
+rath_t1(29,'BrNO2     ','          ','BrCl      ','Br2       ','          ',   &
+'          ', 0.350, 0.325, 0.000, 0.000, dest,ths,0,121),                     &
+rath_t1(30,'HOBr      ','          ','BrCl      ','Br2       ','          ',   &
+'          ', 0.350, 0.325, 0.000, 0.000, dest,ths,0,121)                      &
 ]
 ! ----------------------------------------------------------------------
 
