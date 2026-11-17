@@ -2439,7 +2439,8 @@ DO ik = 1, nseg
 
     ! Yao change the input from wetdp to wetrp as the trop_hetchem needs wet radius
     CALL ukca_trop_hetchem(nbs,nhet, seg_t,seg_rh, seg_aird,                   &
-                           seg_pvol, seg_wetrp, seg_sarea, seg_stratflag,      &
+                           seg_pvol, seg_wetrp, seg_sarea,                     &
+                           seg_pupper, seg_stratflag,                          &
                            seg_het_rates)
 
     ! Now copy the het_rates into the all_ntp array

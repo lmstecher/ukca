@@ -127,7 +127,7 @@ CHARACTER(LEN=*), PARAMETER, PRIVATE :: ModuleName='UKCA_TROP_HETCHEM_MOD'
 CONTAINS
 
 SUBROUTINE ukca_trop_hetchem(nbox, nhet, temp, rh, aird, pvol,                 &
-                             wetdp, sarea, stratflag, het_rates)
+                             wetdp, sarea, pupper, stratflag, het_rates)
 
 IMPLICIT NONE
 
@@ -144,6 +144,7 @@ REAL, INTENT(IN)    :: pvol(nbox,nmodes,glomap_variables%ncp)
 ! .. solution volume according to fraction of total mass (including water)
 REAL, INTENT(IN)    :: wetdp(nbox,nmodes)   ! Mean wet radius for the mode [cm]
 REAL, INTENT(IN)    :: sarea(nbox,nmodes)   ! Surface area concentn. [cm^2/cm^3]
+REAL, INTENT(IN)    :: pupper(nbox)         ! Air pressure at upper interface (Pa)
 LOGICAL, INTENT(IN) :: stratflag(nbox)      ! Yao True for cells in stratosphere
 REAL, INTENT(OUT)   :: het_rates(nbox,nhet) ! rate coefficients
 
@@ -572,6 +573,20 @@ WHERE (stratflag)
   het_rates(:,ihet_n2o5) = 0.0e0
   het_rates(:,ihet_n2o5_ssa) = 0.0e0
 END WHERE
+
+! Limit heterogeneous reactions on sea-salt aerosol
+! to pressure levels above 300 hPa.
+! Do not apply correction for N2O5 uptake on SSA
+! as already limited by troposphere.
+WHERE (pupper < 30000.e0)
+  het_rates(:,ihet_hno3_ssa) = 0.0e0
+  het_rates(:,ihet_clono2_ssa) = 0.0e0
+  het_rates(:,ihet_clno2_ssa) = 0.0e0
+  het_rates(:,ihet_hocl_ssa) = 0.0e0
+  het_rates(:,ihet_brono2_ssa) = 0.0e0
+  het_rates(:,ihet_hobr_ssa) = 0.0e0
+END WHERE
+
 
 IF (PrintStatus >= PrStatus_Diag) THEN
   WRITE(umMessage,'(A,3E15.6)')                                                &
