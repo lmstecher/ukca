@@ -35,8 +35,9 @@ PUBLIC
 INTEGER, SAVE :: n_use_tracers        ! No. of tracers used
 INTEGER, SAVE :: n_use_emissions      ! No. of emissions used
 INTEGER, SAVE :: n_3d_emissions       ! No. of 3-D emissions used
-INTEGER, PARAMETER :: n_boundary_vals  = 7    ! No. lower boundary vals for
-                                              ! stratospheric chemistry
+INTEGER, PARAMETER :: n_boundary_vals  = 18   ! No. lower boundary vals for
+                                              ! stratospheric chemistry, DEST+11
+INTEGER, SAVE :: n_boundary_vals_2D      ! No. lat-dependent LBCs for Cl-VSLS
 INTEGER, PARAMETER :: n_cfc_lumped  = 13 ! No. of CFC species that are not part
                                          ! of boundary values but are lumped
                                          ! into some of the boundary val CFCs
@@ -58,8 +59,10 @@ CHARACTER(LEN=10), SAVE :: microplastic_spec(2)
 
 ! Lower BCs for stratospheric species
 CHARACTER(LEN=10), SAVE :: lbc_spec(n_boundary_vals)  ! species names
+CHARACTER(LEN=10), ALLOCATABLE, SAVE :: lbc_spec_2D(:)
 CHARACTER(LEN=10), SAVE :: cfc_lumped(n_cfc_lumped)  ! CFC species lumped
 REAL, SAVE :: lbc_mmr(n_boundary_vals)               ! mixing ratios
+REAL, ALLOCATABLE, SAVE :: lbc_mmr_2D(:,:)           ! mixing ratios of 2D LBCs
 
 CHARACTER(LEN=*), PARAMETER, PRIVATE :: ModuleName = 'UKCA_CONFIG_DEFS_MOD'
 
@@ -76,6 +79,7 @@ USE yomhook,                 ONLY: lhook, dr_hook
 USE ereport_mod,             ONLY: ereport
 USE ukca_missing_data_mod,   ONLY: rmdi
 USE errormessagelength_mod,  ONLY: errormessagelength
+USE nlsizes_namelist_mod, ONLY: rows
 
 IMPLICIT NONE
 
@@ -103,16 +107,47 @@ n_nonchem_tracers    = 0
 ! Initialise LBC arrays used in emiss_ctl
 lbc_mmr(:) = rmdi
 !  Species with potential lower boundary conditions (same for all flavours)
+!  DEST: umplumping of ODSs
 lbc_spec =                                                                     &
      ['N2O       ','CF2Cl2    ',                                               &
        'CFCl3     ','MeBr      ',                                              &
        'H2        ','CH4       ',                                              &
-       'COS       ']
+       'COS       ',                                                           &
+       'CF2ClCFCl2','CF2ClCF2Cl','CF2ClCF3  ','CCl4      ','MeCl      ',       &
+       'MeCCl3    ','CHF2Cl    ','MeCFCl2   ','MeCF2Cl   ','CF2ClBr   ',       &
+       'CF3Br     ']
 ! Species that are lumped into the major CFCs used as boundary values
 cfc_lumped = ['CF2ClCFCl2','CF2ClCF2Cl','CF2ClCF3  ','CCl4      ',             &
                'MeCCl3    ','CHF2Cl    ','MeCFCl2   ','MeCF2Cl   ',            &
                'CF2ClBr   ','CF2Br2    ','CF3Br     ','CF2BrCF2Br',            &
                'MeCl      ']
+
+IF (ukca_config%l_ukca_deststrattrop) THEN !! .AND. ukca_config%l_ukca_dest_clvsls_lbc ???
+  IF (.NOT. ukca_config%l_ukca_dest_clvsls_emiss) THEN
+    n_boundary_vals_2D = 4
+    ALLOCATE(lbc_mmr_2D(rows,n_boundary_vals_2D))
+    ALLOCATE(lbc_spec_2D(n_boundary_vals_2D))
+    
+    lbc_mmr_2D(:,:) = rmdi
+    !  Species with potential lower boundary conditions
+    lbc_spec_2D =                                                              &
+         ['CH2Cl2    ','CHCl3     ',                                           &
+           'C2Cl4     ','C2H4Cl2   ']
+    
+  ! ELSE IF SOMELOGICAL !!!Also implement option LBC for CHCl3 and C2H4Cl2 and emissions for CH2Cl2 and C2Cl4 ???
+  !   n_boundary_vals_2D = 2
+  !   ALLOCATE(lbc_mmr_2D(rows,n_boundary_vals_2D))
+  !   ALLOCATE(lbc_spec_2D(n_boundary_vals_2D))
+    
+  !   lbc_mmr_2D(:,:) = rmdi
+  !   !  Species with potential lower boundary conditions
+  !   lbc_spec_2D =                                                              &
+  !        ['CH2Cl2    ','CHCl3     ']
+    
+  END IF
+ELSE
+  n_boundary_vals_2D = 0
+END IF
 
 ! Microplastics species
 microplastic_spec = ['MP_frgmnts','MP_fibres ']
@@ -311,7 +346,7 @@ ELSE IF (ukca_config%l_ukca_offline_be) THEN
   END IF
 
 ELSE IF (ukca_config%l_ukca_strat .OR. ukca_config%l_ukca_strattrop .OR.       &
-         ukca_config%l_ukca_stratcfc) THEN
+         ukca_config%l_ukca_stratcfc .OR. ukca_config%l_ukca_deststrattrop ) THEN
 
   ! Stratospheric chemistry
   ! =======================
@@ -413,6 +448,115 @@ ELSE IF (ukca_config%l_ukca_strat .OR. ukca_config%l_ukca_strattrop .OR.       &
 
   ELSE IF (ukca_config%l_ukca_stratcfc) THEN
     n_chem_tracers = 43
+
+    ! Double Extended Strat-trop (DEST) chemistry
+    ! =======================
+  ELSE IF (ukca_config%l_ukca_deststrattrop) THEN
+    IF (.NOT. ukca_config%l_ukca_achem) THEN  ! If NOT using aerosol chemistry
+      n_3d_emissions = 1       ! aircraft NOX
+      n_aero_tracers =  0
+            
+      IF (ukca_config%l_ukca_dest_clvsls_emiss) THEN ! Emissions for Cl-VSLS
+        n_chem_emissions = 19 !DEST +9
+
+        ALLOCATE(em_chem_spec(n_chem_emissions+n_3d_emissions))
+        em_chem_spec =                                                         &
+           ['NO        ','CH4       ','CO        ','HCHO      ',               &
+            'C2H6      ','C3H8      ','Me2CO     ','MeCHO     ',               &
+            'C5H8      ','MeOH      ','CHBr3     ','CH2Br2    ','CH2BrCl   ',  &
+            'CHBr2Cl   ','CHBrCl2   ','CH2Cl2    ','CHCl3     ','C2Cl4     ',  &
+            'C2H4Cl2   ','NO_aircrft']
+
+      ELSE
+        n_chem_emissions = 15 !DEST +5
+
+        ALLOCATE(em_chem_spec(n_chem_emissions+n_3d_emissions))
+        em_chem_spec =                                                         &
+           ['NO        ','CH4       ','CO        ','HCHO      ',               &
+            'C2H6      ','C3H8      ','Me2CO     ','MeCHO     ',               &
+            'C5H8      ','MeOH      ','CHBr3     ','CH2Br2    ','CH2BrCl   ',  &
+            'CHBr2Cl   ','CHBrCl2   ','NO_aircrft']
+      END IF
+      n_chem_tracers = 96         ! No chem tracers !DEST: 71+25
+      nr_therm       = 278        ! thermal reactions LS: 220 - 9 (defined differently for DEST)
+                                  ! + 59 (bimol DEST) + 2 (termol DEST) 
+                                  ! + 5 (het DEST added back het reactions that was defined differently)
+      nr_phot        = 55         ! photolytic (ATA)
+
+      IF (ukca_config%l_ukca_dest_iodine) THEN
+         n_chem_tracers = 114     !  DEST_I +18
+      END IF
+
+    ELSE  ! If using aerosol chemistry
+      IF (ukca_config%l_ukca_dest_clvsls_emiss) THEN ! Emissions for Cl-VSLS
+        n_chem_emissions = 28      ! em_chem_spec below, DEST+9
+      ELSE
+        n_chem_emissions = 24      ! em_chem_spec below, DEST+5
+      END IF
+      n_3d_emissions   = 4       ! BC, OC, volc SO2 & aircraft NOX
+
+      ! add extra allocation for microplastics (i_mode_setup 13)
+      IF (ukca_config%l_ukca_mode .AND. glomap_config%i_mode_setup == 13) THEN
+        n_chem_emissions = n_chem_emissions + 2
+      END IF
+
+      ALLOCATE(em_chem_spec(n_chem_emissions+n_3d_emissions))
+      IF (ukca_config%l_ukca_dest_clvsls_emiss) THEN ! Emissions for Cl-VSLS
+        em_chem_spec(1:32) =                                                   &
+           ['NO        ','CH4       ','CO        ','HCHO      ',               &
+            'C2H6      ','C3H8      ','Me2CO     ','MeCHO     ',               &
+            'C5H8      ','BC_fossil ','BC_biofuel','OM_fossil ',               &
+            'OM_biofuel','Monoterp  ','MeOH      ','SO2_low   ',               &
+            'SO2_high  ','NH3       ','DMS       ','CHBr3     ',               &
+            'CH2Br2    ','CH2BrCl   ','CHBr2Cl   ','CHBrCl2   ',               &
+            'CH2Cl2    ','CHCl3     ','C2Cl4     ','C2H4Cl2   ',               &
+            'SO2_nat   ','BC_biomass','OM_biomass','NO_aircrft']
+      ELSE
+        em_chem_spec(1:28) =                                                   &
+           ['NO        ','CH4       ','CO        ','HCHO      ',               &
+            'C2H6      ','C3H8      ','Me2CO     ','MeCHO     ',               &
+            'C5H8      ','BC_fossil ','BC_biofuel','OM_fossil ',               &
+            'OM_biofuel','Monoterp  ','MeOH      ','SO2_low   ',               &
+            'SO2_high  ','NH3       ','DMS       ','CHBr3     ',               &
+            'CH2Br2    ','CH2BrCl   ','CHBr2Cl   ','CHBrCl2   ',               &
+            'SO2_nat   ','BC_biomass','OM_biomass','NO_aircrft']
+      END IF
+      IF (ukca_config%i_ukca_chem_version >= ichem_ver132) THEN
+        ! Include secondary organic species from isoprene oxidation (SEC_ORG_I)
+        n_aero_tracers = 13
+      ELSE
+        n_aero_tracers = 12
+      END IF
+      n_chem_tracers = 96         ! No chem tracers !DEST: 71+25
+      IF (ukca_config%l_ukca_trophet) THEN
+        nr_therm     = 299        ! thermal reactions, LS 241-9 (defined differently for DEST)
+                                  ! + 59 (bimol DEST) + 2 (termol DEST) 
+                                  ! + 5 (het DEST; added back het reactions that was defined differently)
+      ELSE
+        nr_therm     = 297        ! thermal reactions, LS 239-9 (defined differently for DEST)
+                                  ! + 59 (bimol DEST) + 2 (termol DEST) 
+                                  ! + 5 (het DEST added back het reactions that was defined differently)
+      END IF
+      nr_phot        = 59         ! photolytic (ATA)
+
+      IF (ukca_config%l_ukca_dest_iodine) THEN
+         n_chem_tracers = 114     !  DEST_I +18
+      END IF
+      
+      ! adding microplastics to em_chem_spec
+      IF (ukca_config%l_ukca_mode .AND. glomap_config%i_mode_setup == 13) THEN
+        em_chem_spec(24) = microplastic_spec(1)
+        em_chem_spec(25) = microplastic_spec(2)
+      END IF
+
+    END IF
+
+    ! Make correction to number of tracers if turning off RO2 transport:
+    ! reduce No. of transported tracers by No. of peroxy-radical species
+    IF (ukca_config%l_ukca_ro2_ntp) THEN
+      n_chem_tracers = n_chem_tracers - jpro2
+    END IF
+   
   END IF
   nr_therm       = 102        ! thermal reactions
   nr_phot        = 27         ! photolytic (ATA)

@@ -199,9 +199,9 @@ TYPE :: ukca_config_spec_type
                                        ! certain species in stratospheric
                                        ! schemes
   LOGICAL :: l_ukca_ro2_ntp            ! True to stop transport of peroxy
-                                       ! radicals in StratTrop/CRI scheme
+                                       ! radicals in StratTrop/CRI/DEST scheme
   LOGICAL :: l_ukca_ro2_perm           ! True for RO2-permutation chemistry in
-                                       ! StratTrop/CRI scheme
+                                       ! StratTrop/CRI/DEST scheme
   LOGICAL :: l_ukca_intph              ! True for calculating interactive cloud
                                        ! pH values (F for global value of 5)
   REAL :: ph_fit_coeff_a               ! value for fitting coefficient a of
@@ -222,7 +222,20 @@ TYPE :: ukca_config_spec_type
                                        ! from isoprene
   REAL :: dry_depvel_so2_scaling       ! SO2 dry deposition velocity scaling
                                        ! factor
+  LOGICAL :: l_ukca_dest_iodine        ! True to include iodine chemistry in DEST chemistry
+  LOGICAL :: l_ukca_dest_clvsls_emiss  ! True to use emissions instead of LBC
+                                       ! for Cl-VSLS
+  LOGICAL :: l_ukca_dest_clvsls_lbc     ! True to use LBC for Cl-VSLSs (DEST only)
+  LOGICAL :: l_ukca_fix_clvsls         ! True for fixed LBC for Cl-VSLSs (DEST only)
 
+  INTEGER :: clvsls_fix_year           ! Options for fixed LBC for Cl-VSLSs
+  INTEGER :: ukca_clvsls_specify_method
+  REAL :: userval_ch2cl2(5)
+  REAL :: userval_chcl3(5)
+  REAL :: userval_c2cl4(5)
+  REAL :: userval_c2h4cl2(5)
+  
+  
   ! -- Chemistry - Heterogeneous chemistry --
 
   LOGICAL :: l_ukca_het_psc            ! True for heterogeneous polar
@@ -382,6 +395,7 @@ TYPE :: ukca_config_spec_type
   LOGICAL :: l_ukca_offline            ! True for N-R Offline Oxidants chemistry
                                        ! scheme
   LOGICAL :: l_ukca_cristrat           ! True for CRI-Strat chemistry (N-R)
+  LOGICAL :: l_ukca_deststrattrop      ! True for DEST (Double Extended StratTrop) chemistry (N-R)
   LOGICAL :: l_ukca_stratcfc           ! True for Strat-CFC chemistry (N-R)
   LOGICAL :: l_ukca_achem              ! True to add aerosol chemistry to an
                                        ! N-R scheme
@@ -569,6 +583,8 @@ INTEGER, PARAMETER :: i_ukca_chem_offline    = 54 ! Offline Oxidants (N-R)
 INTEGER, PARAMETER :: i_ukca_chem_cristrat   = 59 ! Common Representative
                                                   ! Intermidiates (CRI) scheme
                                                   ! with stratospheric chem.
+INTEGER, PARAMETER :: i_ukca_chem_deststrattrop  = 60 ! Double Extended Strat-trop
+                                                      ! (DEST) scheme
 
 ! Option codes for 'i_mode_setup'
 INTEGER, PARAMETER :: i_suss_4mode              = 1
@@ -882,6 +898,16 @@ ukca_config%soa_yield_scaling_mt = rmdi
 ukca_config%l_ukca_scale_soa_yield_isop = .FALSE.
 ukca_config%soa_yield_scaling_isop = rmdi
 ukca_config%dry_depvel_so2_scaling = rmdi
+ukca_config%l_ukca_dest_iodine = .FALSE.
+ukca_config%l_ukca_dest_clvsls_emiss = .FALSE.
+ukca_config%l_ukca_dest_clvsls_lbc = .FALSE.
+ukca_config%l_ukca_fix_clvsls = .FALSE.
+ukca_config%clvsls_fix_year = imdi
+ukca_config%ukca_clvsls_specify_method = imdi
+ukca_config%userval_ch2cl2(5) = rmdi
+ukca_config%userval_chcl3(5) = rmdi
+ukca_config%userval_c2cl4(5) = rmdi
+ukca_config%userval_c2h4cl2(5) = rmdi
 
 ! -- Chemistry - Heterogeneous chemistry --
 ukca_config%l_ukca_het_psc = .FALSE.
@@ -966,6 +992,7 @@ ukca_config%l_ukca_strattrop = .FALSE.
 ukca_config%l_ukca_strat = .FALSE.
 ukca_config%l_ukca_offline = .FALSE.
 ukca_config%l_ukca_cristrat = .FALSE.
+ukca_config%l_ukca_deststrattrop = .FALSE.
 ukca_config%l_ukca_stratcfc = .FALSE.
 ukca_config%l_ukca_achem = .FALSE.
 ukca_config%l_ukca_nr_aqchem = .FALSE.
@@ -1098,6 +1125,7 @@ SUBROUTINE ukca_get_config(                                                    &
    i_ukca_activation_scheme, i_ukca_nwbins,                                    &
    n_dust_emissions,                                                           &
    i_dust_scheme,                                                              &
+   clvsls_fix_year, ukca_clvsls_specify_method,                                &
    dzsoil_layer1,                                                              &
    timestep,                                                                   &
    max_ageair_reset_height,                                                    &
@@ -1119,6 +1147,7 @@ SUBROUTINE ukca_get_config(                                                    &
    hno3_uptake_coeff,                                                          &
    sigwmin,                                                                    &
    sigma_updraught_scaling,                                                    &
+   userval_ch2cl2, userval_chcl3, userval_c2cl4, userval_c2h4cl2,              &
    l_cal360,                                                                   &
    l_ukca_chem_aero,                                                           &
    l_ukca_mode,                                                                &
@@ -1142,6 +1171,8 @@ SUBROUTINE ukca_get_config(                                                    &
    l_ukca_ro2_ntp, l_ukca_ro2_perm,                                            &
    l_ukca_intph,ph_fit_coeff_a,ph_fit_coeff_b,ph_fit_intercept,                &
    l_ukca_scale_soa_yield_mt,l_ukca_scale_soa_yield_isop,                      &
+   l_ukca_dest_iodine, l_ukca_dest_clvsls_emiss,                               &
+   l_ukca_dest_clvsls_lbc, l_ukca_fix_clvsls,                                   &
    l_ukca_het_psc,                                                             &
    l_ukca_limit_nat,                                                           &
    l_ukca_sa_clim,                                                             &
@@ -1177,7 +1208,8 @@ SUBROUTINE ukca_get_config(                                                    &
    l_fix_ukca_offox_h2o_fac,                                                   &
    l_fix_ukca_h2so4_ystore,                                                    &
    l_ukca_chem, l_ukca_trop, l_ukca_aerchem, l_ukca_raq, l_ukca_raqaero,       &
-   l_ukca_offline_be, l_ukca_tropisop, l_ukca_strattrop, l_ukca_strat,         &
+   l_ukca_offline_be, l_ukca_tropisop, l_ukca_strattrop, l_ukca_deststrattrop, &
+   l_ukca_strat,                                                               &
    l_ukca_offline, l_ukca_cristrat, l_ukca_stratcfc, l_ukca_achem,             &
    l_ukca_nr_aqchem,                                                           &
    l_ukca_advh2o,                                                              &
@@ -1294,6 +1326,8 @@ INTEGER, OPTIONAL, INTENT(OUT) :: i_ukca_nwbins
 INTEGER, OPTIONAL, INTENT(OUT) :: n_dust_emissions
 INTEGER, OPTIONAL, INTENT(OUT) :: i_dust_scheme
 INTEGER, OPTIONAL, INTENT(OUT) :: i_primss_method
+INTEGER, OPTIONAL, INTENT(OUT) :: clvsls_fix_year
+INTEGER, OPTIONAL, INTENT(OUT) :: ukca_clvsls_specify_method
 
 REAL, OPTIONAL, INTENT(OUT) :: dzsoil_layer1
 REAL, OPTIONAL, INTENT(OUT) :: timestep
@@ -1320,6 +1354,10 @@ REAL, OPTIONAL, INTENT(OUT) :: ph_fit_coeff_a
 REAL, OPTIONAL, INTENT(OUT) :: ph_fit_coeff_b
 REAL, OPTIONAL, INTENT(OUT) :: ph_fit_intercept
 REAL, OPTIONAL, INTENT(OUT) :: hno3_uptake_coeff
+REAL, OPTIONAL, INTENT(OUT) :: userval_ch2cl2(5)
+REAL, OPTIONAL, INTENT(OUT) :: userval_chcl3(5)
+REAL, OPTIONAL, INTENT(OUT) :: userval_c2cl4(5)
+REAL, OPTIONAL, INTENT(OUT) :: userval_c2h4cl2(5)
 
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_cal360
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_chem_aero
@@ -1349,6 +1387,10 @@ LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_ro2_perm
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_intph
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_scale_soa_yield_mt
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_scale_soa_yield_isop
+LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_dest_iodine
+LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_dest_clvsls_emiss
+LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_dest_clvsls_lbc
+LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_fix_clvsls
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_het_psc
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_limit_nat
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_sa_clim
@@ -1399,6 +1441,7 @@ LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_raqaero
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_offline_be
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_tropisop
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_strattrop
+LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_deststrattrop
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_strat
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_offline
 LOGICAL, OPTIONAL, INTENT(OUT) :: l_ukca_cristrat
@@ -1581,6 +1624,26 @@ IF (PRESENT(soa_yield_scaling_isop))                                           &
   soa_yield_scaling_isop = ukca_config%soa_yield_scaling_isop
 IF (PRESENT(dry_depvel_so2_scaling))                                           &
   dry_depvel_so2_scaling = ukca_config%dry_depvel_so2_scaling
+IF (PRESENT(l_ukca_dest_iodine))                                               &
+  l_ukca_dest_iodine = ukca_config%l_ukca_dest_iodine
+IF (PRESENT(l_ukca_dest_clvsls_emiss))                                         &
+  l_ukca_dest_clvsls_emiss = ukca_config%l_ukca_dest_clvsls_emiss
+IF (PRESENT(l_ukca_dest_clvsls_lbc))                                            &
+  l_ukca_dest_clvsls_lbc = ukca_config%l_ukca_dest_clvsls_lbc
+IF (PRESENT(l_ukca_fix_clvsls))                                                &
+     l_ukca_fix_clvsls = ukca_config%l_ukca_fix_clvsls
+IF (PRESENT(clvsls_fix_year))                                                  &
+     clvsls_fix_year = ukca_config%clvsls_fix_year
+IF (PRESENT(ukca_clvsls_specify_method))                                       &
+     ukca_clvsls_specify_method = ukca_config%ukca_clvsls_specify_method
+IF (PRESENT(userval_ch2cl2))                                                   &
+     userval_ch2cl2 = ukca_config%userval_ch2cl2
+IF (PRESENT(userval_chcl3))                                                    &
+     userval_chcl3 = ukca_config%userval_chcl3
+IF (PRESENT(userval_c2cl4))                                                    &
+     userval_c2cl4 = ukca_config%userval_c2cl4
+IF (PRESENT(userval_c2h4cl2))                                                  &
+     userval_c2h4cl2 = ukca_config%userval_c2h4cl2
 
 ! -- Chemistry - Heterogeneous chemistry --
 IF (PRESENT(l_ukca_het_psc)) l_ukca_het_psc = ukca_config%l_ukca_het_psc
@@ -1690,6 +1753,7 @@ IF (PRESENT(l_ukca_offline_be))                                                &
   l_ukca_offline_be = ukca_config%l_ukca_offline_be
 IF (PRESENT(l_ukca_tropisop)) l_ukca_tropisop = ukca_config%l_ukca_tropisop
 IF (PRESENT(l_ukca_strattrop)) l_ukca_strattrop = ukca_config%l_ukca_strattrop
+IF (PRESENT(l_ukca_deststrattrop)) l_ukca_deststrattrop = ukca_config%l_ukca_deststrattrop
 IF (PRESENT(l_ukca_strat)) l_ukca_strat = ukca_config%l_ukca_strat
 IF (PRESENT(l_ukca_offline)) l_ukca_offline = ukca_config%l_ukca_offline
 IF (PRESENT(l_ukca_cristrat)) l_ukca_cristrat = ukca_config%l_ukca_cristrat
