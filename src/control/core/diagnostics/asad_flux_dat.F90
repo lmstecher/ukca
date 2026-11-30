@@ -8808,6 +8808,20 @@ asad_flux_defn('RXN',50358,'H',.FALSE.,0,5,                                    &
 ['HONO2     ','ClNO2     ','          ','          '])                         &
 ]
 
+! Add extra het chem fluxes for both troposphere and stratosphere
+! Reactions are used in both StratTrop and CRI-Strat2
+! Note that B85 is a biomolecular reaction but is aping a heterogeneous one
+TYPE(asad_flux_defn), PARAMETER, PUBLIC ::                                     &
+                         het_chem_n2o5_h2o(2) = [                              &
+! B85 N2O5+H2O
+asad_flux_defn('RXN',50993,'B',.FALSE.,0,4,                                    &
+['N2O5      ','H2O       '],                                                   &
+['HONO2     ','HONO2     ','          ','          ']),                        &
+! PSC N2O5-H2O H04
+asad_flux_defn('RXN',50994,'H',.FALSE.,0,4,                                    &
+['N2O5      ','H2O       '],                                                   &
+['HONO2     ','HONO2     ','          ','          '])                         &
+]
 
 ! DEST
 ! Heterogeneous reactions in the stratospehere and PSC1 and PSC2
@@ -8982,29 +8996,6 @@ asad_flux_defn('RXN',50500,'J',.FALSE.,0,5,                                    &
 ['Br        ','Br        ','          ','          '])                         &
 ]
 
-! Yao add extra het chem fluxes for both troposphere and stratosphere
-! For StratTrop scheme, trop het chem is turned on
-! Trop het'H' need +1 extra surface species in the count of species
-! 50999-50995 items are reserved, so add fluxes to 991-994 50995
-TYPE(asad_flux_defn), PARAMETER, PUBLIC ::                                     &
-                         het_chem_strattrop(4) = [                             &
-asad_flux_defn('RXN',50989,'H',.FALSE.,0,4,                                    &
-['ClONO2    ','H2O       '],                            & ! ClONO2-H2O H01
-['HOCl      ','HONO2     ','          ','          ']),                        &
-asad_flux_defn('RXN',50990,'H',.FALSE.,0,5,                                    &
-['N2O5      ','HCl       '],                            & ! PSC N2O5-HCl H05
-['Cl        ','NO2       ','HONO2     ','          ']),                        &
-! asad_flux_defn('RXN',50991,'B',.FALSE.,0,4,                                    &
-! ['N2O5      ','H2O       '],                                                   &
-! ['HONO2     ','HONO2     ','          ','          ']),                        &
-asad_flux_defn('RXN',50992,'H',.FALSE.,0,4,                                    &
-['N2O5      ','H2O       '],                            & ! PSC N2O5-H2O H04
-['HONO2     ','HONO2     ','          ','          ']),                        &
-asad_flux_defn('RXN',50994,'H',.FALSE.,0,3,                                    &
-['HO2       ','          '],                            & ! Trophet H18
-['H2O2      ','          ','          ','          '])                         &
-]
-
 PUBLIC :: asad_load_default_fluxes
 
 CHARACTER(LEN=*), PARAMETER, PRIVATE :: ModuleName='ASAD_FLUX_DAT'
@@ -9096,7 +9087,7 @@ TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_halocarbon_drydep(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_halocarbon_rxn_fluxes(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_trophet_ssa(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_trophet_ssa_n2o5(:)
-TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_het_chem_strattrop(:) !Yao
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_het_chem_n2o5_h2o(:)
 
 INTEGER :: p1                   ! start position in asad_chemical_fluxes array
 INTEGER :: p2                   ! end position in asad_chemical_fluxes array
@@ -9218,12 +9209,6 @@ IF (ukca_config%l_ukca_strattrop .OR. ukca_config%l_ukca_deststrattrop) THEN
       aa_aerosol_chem = asad_aerosol_chem_strattrop
     END IF
   END IF
-  !Yao add trop het chem check
-  ! aa_het_chem_strattrop
-  IF (ukca_config%l_ukca_trophet) THEN
-    ALLOCATE(aa_het_chem_strattrop(SIZE(het_chem_strattrop)))
-    aa_het_chem_strattrop = het_chem_strattrop
-  END IF
   ! aa_rco2no2_pan_prod
   ALLOCATE(aa_rco2no2_pan_prod(SIZE(asad_rco2no2_pan_prod)))
   aa_rco2no2_pan_prod = asad_rco2no2_pan_prod
@@ -9303,7 +9288,9 @@ IF (ukca_config%l_ukca_strattrop .OR. ukca_config%l_ukca_deststrattrop) THEN
     aa_dest_halocarbon_rxn_fluxes = dest_halocarbon_rxn_fluxes
   END IF
 
-
+  ! aa_het_chem_n2o5_h2o
+  ALLOCATE(aa_het_chem_n2o5_h2o(SIZE(het_chem_n2o5_h2o)))
+  aa_het_chem_n2o5_h2o = het_chem_n2o5_h2o
 
 ELSE IF (ukca_config%l_ukca_cristrat) THEN
   ! Select the asad diagnostics appropriate for CRI-Strat chemistry and
@@ -9512,6 +9499,9 @@ ELSE IF (ukca_config%l_ukca_cristrat) THEN
     ALLOCATE(aa_oxidN_wetdep(SIZE(cri_oxidN_wetdep)))
     aa_oxidN_wetdep = cri_oxidN_wetdep
   END IF
+  ! aa_het_chem_n2o5_h2o
+  ALLOCATE(aa_het_chem_n2o5_h2o(SIZE(het_chem_n2o5_h2o)))
+  aa_het_chem_n2o5_h2o = het_chem_n2o5_h2o
 
 
 ELSE IF (ukca_config%l_ukca_offline .OR. ukca_config%l_ukca_offline_be) THEN
@@ -9597,8 +9587,8 @@ IF (ALLOCATED(aa_trophet_ssa))                                                 &
      n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_trophet_ssa)
 IF (ALLOCATED(aa_trophet_ssa_n2o5))                                            &
    n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_trophet_ssa_n2o5)
-IF (ALLOCATED(aa_het_chem_strattrop))                                          &
-   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_het_chem_strattrop)
+IF (ALLOCATED(aa_het_chem_n2o5_h2o))                                           &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_het_chem_n2o5_h2o)
 
 ALLOCATE(asad_chemical_fluxes(n_chemical_fluxes))
 
@@ -9742,12 +9732,6 @@ IF (ALLOCATED(aa_ch4_ste)) THEN
   asad_chemical_fluxes(p1:p2) = aa_ch4_ste(:)
   p1 = p2 + 1
 END IF
-IF (ALLOCATED(aa_het_chem_strattrop)) THEN
-  p2 = p1 + SIZE(aa_het_chem_strattrop) - 1
-  asad_chemical_fluxes(p1:p2) = aa_het_chem_strattrop(:)
-  p1 = p2 + 1
-END IF
-
 IF (ALLOCATED(aa_dest_strat_het_fluxes)) THEN
   p2 = p1 + SIZE(aa_dest_strat_het_fluxes) - 1
   asad_chemical_fluxes(p1:p2) = aa_dest_strat_het_fluxes(:)
@@ -9776,6 +9760,10 @@ END IF
 IF (ALLOCATED(aa_trophet_ssa_n2o5)) THEN
   p2 = p1 + SIZE(aa_trophet_ssa_n2o5) - 1
   asad_chemical_fluxes(p1:p2) = aa_trophet_ssa_n2o5(:)
+END IF
+IF (ALLOCATED(aa_het_chem_n2o5_h2o)) THEN
+  p2 = p1 + SIZE(aa_het_chem_n2o5_h2o) - 1
+  asad_chemical_fluxes(p1:p2) = aa_het_chem_n2o5_h2o(:)
   p1 = p2 + 1
 END IF
 
@@ -9833,7 +9821,7 @@ END IF
 ! Deallocate the generic arrays
 IF (ALLOCATED(aa_trophet_ssa_n2o5))      DEALLOCATE(aa_trophet_ssa_n2o5)
 IF (ALLOCATED(aa_trophet_ssa))           DEALLOCATE(aa_trophet_ssa)
-IF (ALLOCATED(aa_het_chem_strattrop))    DEALLOCATE(aa_het_chem_strattrop)
+IF (ALLOCATED(aa_het_chem_n2o5_h2o))     DEALLOCATE(aa_het_chem_n2o5_h2o)
 IF (ALLOCATED(aa_ch4_ste))               DEALLOCATE(aa_ch4_ste)
 IF (ALLOCATED(aa_ch4_drydep))            DEALLOCATE(aa_ch4_drydep)
 IF (ALLOCATED(aa_ch4_budget_loss))       DEALLOCATE(aa_ch4_budget_loss)

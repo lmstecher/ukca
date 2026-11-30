@@ -19,11 +19,11 @@
 
 SimSys_Scripts:
     source: git@github.com:MetOffice/SimSys_Scripts.git
-    ref: 2025.12.1
+    ref: 2026.03.1
 
 um:
     source: git@github.com:lmstecher/um.git
-    ref: 2025.12.1_um_cl_ssa_dest
+    ref: 2026.07.1_um_cl_ssa_dest
 
 ukca:
     source:
