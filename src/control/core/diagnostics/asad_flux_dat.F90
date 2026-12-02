@@ -9288,9 +9288,11 @@ IF (ukca_config%l_ukca_strattrop .OR. ukca_config%l_ukca_deststrattrop) THEN
     aa_dest_halocarbon_rxn_fluxes = dest_halocarbon_rxn_fluxes
   END IF
 
-  ! aa_het_chem_n2o5_h2o
-  ALLOCATE(aa_het_chem_n2o5_h2o(SIZE(het_chem_n2o5_h2o)))
-  aa_het_chem_n2o5_h2o = het_chem_n2o5_h2o
+  IF ( .NOT. ukca_config%l_ukca_trophet_ssa) THEN
+    ! aa_het_chem_n2o5_h2o
+    ALLOCATE(aa_het_chem_n2o5_h2o(SIZE(het_chem_n2o5_h2o)))
+    aa_het_chem_n2o5_h2o = het_chem_n2o5_h2o
+  END IF
 
 ELSE IF (ukca_config%l_ukca_cristrat) THEN
   ! Select the asad diagnostics appropriate for CRI-Strat chemistry and
@@ -9584,7 +9586,7 @@ IF (ALLOCATED(aa_dest_halocarbon_drydep))                                      &
 IF (ALLOCATED(aa_dest_halocarbon_rxn_fluxes))                                  &
    n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_halocarbon_rxn_fluxes)
 IF (ALLOCATED(aa_trophet_ssa))                                                 &
-     n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_trophet_ssa)
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_trophet_ssa)
 IF (ALLOCATED(aa_trophet_ssa_n2o5))                                            &
    n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_trophet_ssa_n2o5)
 IF (ALLOCATED(aa_het_chem_n2o5_h2o))                                           &
