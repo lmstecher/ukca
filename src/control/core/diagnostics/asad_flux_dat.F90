@@ -29,6 +29,7 @@
 ! ######################################################################
 !
 ! TP       = RXN for reaction
+!            RTE for reaction rate
 !            DEP for deposition
 !            EMS for emission
 !            NET for a tendency of a particular species
@@ -87,7 +88,7 @@ PRIVATE
 
 ! Describes the bimolecular reaction rates
 TYPE :: asad_flux_defn
-  CHARACTER(LEN=3)  :: diag_type         ! which type of flux:RXN,DEP,EMS
+  CHARACTER(LEN=3)  :: diag_type         ! which type of flux:RXN,RTE,DEP,EMS
   INTEGER           :: stash_number      ! stash number, e.g. 50001 etc.
   CHARACTER(LEN=1)  :: rxn_type          ! which rxn type: B,H,T,J,D,W,S,A,L,V
   LOGICAL           :: tropospheric_mask ! T or F
@@ -1069,6 +1070,13 @@ TYPE(asad_flux_defn), PARAMETER :: asad_ch4_ste(1)                             &
        = [ asad_flux_defn('STE',50439,'X',.FALSE.,0,1,                         &
        ['CH4       ','          '],                                            &
        ['          ','          ','          ','          '])                  &
+       ]
+
+! Methane whole atmosphere CH4+hv reaction rate (3D) written into s50i440
+TYPE(asad_flux_defn), PARAMETER :: asad_ch4_photo_rate(1)                      &
+       = [ asad_flux_defn('RTE',50440,'J',.FALSE.,0,4,                         &
+       ['CH4       ','PHOTON    '],                                            &
+       ['MeOO      ','H         ','          ','          '])                  &
        ]
 
 ! Equivalent ox budget losses for CRI mechanism
@@ -9081,6 +9089,7 @@ TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_h2o_budget(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_ch4_budget_loss(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_ch4_drydep(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_ch4_ste(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_ch4_photo_rate(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_strat_het_fluxes(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_halocarbon_wetdep(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_halocarbon_drydep(:)
@@ -9261,6 +9270,8 @@ IF (ukca_config%l_ukca_strattrop .OR. ukca_config%l_ukca_deststrattrop) THEN
   ALLOCATE(aa_ch4_ste(SIZE(asad_ch4_ste)))
   aa_ch4_ste = asad_ch4_ste
   !END IF
+  ALLOCATE(aa_ch4_photo_rate(SIZE(asad_ch4_photo_rate)))
+  aa_ch4_photo_rate = asad_ch4_photo_rate
   ! aa_trophet_ssa
   IF (ukca_config%i_ukca_chem_version >= ichem_version_121) THEN
     IF (ukca_config%l_ukca_trophet_ssa) THEN
@@ -9577,6 +9588,8 @@ IF (ALLOCATED(aa_ch4_drydep))                                                  &
    n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_ch4_drydep)
 IF (ALLOCATED(aa_ch4_ste))                                                     &
    n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_ch4_ste)
+IF (ALLOCATED(aa_ch4_photo_rate))                                              &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_ch4_photo_rate)
 IF (ALLOCATED(aa_dest_strat_het_fluxes))                                       &
    n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_strat_het_fluxes)
 IF (ALLOCATED(aa_dest_halocarbon_wetdep))                                      &
@@ -9734,6 +9747,11 @@ IF (ALLOCATED(aa_ch4_ste)) THEN
   asad_chemical_fluxes(p1:p2) = aa_ch4_ste(:)
   p1 = p2 + 1
 END IF
+IF (ALLOCATED(aa_ch4_photo_rate)) THEN
+  p2 = p1 + SIZE(aa_ch4_photo_rate) - 1
+  asad_chemical_fluxes(p1:p2) = aa_ch4_photo_rate(:)
+  p1 = p2 + 1
+END IF
 IF (ALLOCATED(aa_dest_strat_het_fluxes)) THEN
   p2 = p1 + SIZE(aa_dest_strat_het_fluxes) - 1
   asad_chemical_fluxes(p1:p2) = aa_dest_strat_het_fluxes(:)
@@ -9824,6 +9842,7 @@ END IF
 IF (ALLOCATED(aa_trophet_ssa_n2o5))      DEALLOCATE(aa_trophet_ssa_n2o5)
 IF (ALLOCATED(aa_trophet_ssa))           DEALLOCATE(aa_trophet_ssa)
 IF (ALLOCATED(aa_het_chem_n2o5_h2o))     DEALLOCATE(aa_het_chem_n2o5_h2o)
+IF (ALLOCATED(aa_ch4_photo_rate))        DEALLOCATE(aa_ch4_photo_rate)
 IF (ALLOCATED(aa_ch4_ste))               DEALLOCATE(aa_ch4_ste)
 IF (ALLOCATED(aa_ch4_drydep))            DEALLOCATE(aa_ch4_drydep)
 IF (ALLOCATED(aa_ch4_budget_loss))       DEALLOCATE(aa_ch4_budget_loss)

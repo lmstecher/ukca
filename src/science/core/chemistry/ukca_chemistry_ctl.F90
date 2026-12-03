@@ -188,6 +188,7 @@ LOGICAL :: ddmask(theta_field_size)           ! mask
 ! ASAD_CHEMICAL_DIAGNOSTICS and ASAD_PSC_DIAGNOSTIC
 REAL :: dpd_dummy(model_levels,jpspec)
 REAL :: dpw_dummy(model_levels,jpspec)
+REAL :: rk_dummy(model_levels,jpnr)
 REAL :: prk_dummy(model_levels,jpnr)
 REAL :: y_dummy(model_levels,jpspec)
 REAL :: fpsc1_dummy(model_levels)
@@ -222,6 +223,7 @@ dpd_dummy=0.0
 dpw_dummy=0.0
 fpsc1_dummy=0.0
 fpsc2_dummy=0.0
+rk_dummy=0.0
 prk_dummy=0.0
 y_dummy=0.0
 
@@ -245,9 +247,9 @@ END DO
 !$OMP        c_species, c_na_species, cloud_frac, cmessage,                    &
 !$OMP        delh2so4_chem, delSO2_wet_H2O2, delSO2_wet_O3,                    &
 !$OMP        dpd_dummy, dpw_dummy, fpsc1_dummy, fpsc2_dummy, H_plus,           &
-!$OMP        have_nat, prk_dummy, speci, specf, y_dummy, co2_interactive,      &
-!$OMP        ih2so4_hv, ihso3_h2o2, ihso3_o3, iso2_oh, iso3_o3,                &
-!$OMP        ix, jpctr, jpdd, jpdw, jppj, jpspec, jpro2, jy,                   &
+!$OMP        have_nat, rk_dummy, prk_dummy, speci, specf, y_dummy,             &
+!$OMP        co2_interactive, ih2so4_hv, ihso3_h2o2, ihso3_o3, iso2_oh,        &
+!$OMP        iso3_o3, ix, jpctr, jpdd, jpdw, jppj, jpspec, jpro2, jy,          &
 !$OMP        jpcspf, spro2, nlnaro2, ctype, istore_h2so4,                      &
 !$OMP        l_asad_use_chem_diags, l_asad_use_drydep,                         &
 !$OMP        l_asad_use_flux_rxns, l_asad_use_psc_diagnostic,                  &
@@ -519,7 +521,7 @@ DO k=1,model_levels
        ((L_asad_use_flux_rxns .OR. L_asad_use_rxn_rates) .OR.                  &
        (L_asad_use_wetdep .OR. L_asad_use_drydep)))                            &
        CALL asad_chemical_diagnostics(row_length,rows,model_levels,            &
-       theta_field_size,dpd_dummy,dpw_dummy,prk_dummy,y_dummy,                 &
+       theta_field_size,dpd_dummy,dpw_dummy,rk_dummy,prk_dummy,y_dummy,        &
        ix,jy,k,volume,ierr)
 
   ! PSC diagnostics
