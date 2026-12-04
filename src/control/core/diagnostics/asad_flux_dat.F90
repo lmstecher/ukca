@@ -9004,6 +9004,1195 @@ asad_flux_defn('RXN',50500,'J',.FALSE.,0,5,                                    &
 ['Br        ','Br        ','          ','          '])                         &
 ]
 
+
+TYPE(asad_flux_defn), PARAMETER, PUBLIC :: dest_NOy_budget(7) = [              &
+asad_flux_defn('RXN',50501,'B',.FALSE.,0,4,                                    & !ratb(82)
+['N         ','NO        '],                                                   &
+['N2        ','O(3P)     ','          ','          ']),                        &
+asad_flux_defn('RXN',50502,'B',.FALSE.,0,4,                                    & !ratb(83)
+['N         ','NO2       '],                                                   &
+['N2O       ','O(3P)     ','          ','          ']),                        &
+asad_flux_defn('RXN',50503,'B',.FALSE.,0,5,                                    & !ratb(88)
+['NO        ','MACRO2    '],                                                   &
+['MGLY      ','HCHO      ','HO2       ','          ']),                        &
+asad_flux_defn('RXN',50504,'B',.FALSE.,0,6,                                    & !ratb(89)
+['NO        ','MACRO2    '],                                                   &
+['NO2       ','MeCO3     ','HACET     ','CO        ']),                        &
+asad_flux_defn('RXN',50505,'B',.FALSE.,0,4,                                    & !ratb(114)
+['O(1D)     ','N2O       '],                                                   &
+['NO        ','NO        ','          ','          ']),                        &
+asad_flux_defn('RXN',50506,'B',.FALSE.,0,3,                                    & !ratb(202)
+['DMS       ','NO3       '],                                                   &
+['SO2       ','          ','          ','          ']),                        &
+asad_flux_defn('RXN',50507,'B',.FALSE.,0,3,                                    & !ratb(213)
+['Monoterp  ','NO3       '],                                                   &
+['Sec_Org   ','          ','          ','          '])                         &
+]
+
+
+TYPE(asad_flux_defn), PARAMETER, PUBLIC :: dest_Bry_budget(39) = [             &
+asad_flux_defn('RXN',50508,'J',.FALSE.,0,4,                                    & !ratj(160)
+['CF2ClBr   ','PHOTON    '],                                                   &
+['Cl        ','Br        ','          ','          ']),                        &
+asad_flux_defn('RXN',50508,'J',.FALSE.,0,3,                                    & !ratj(165)
+['CF3Br     ','PHOTON    '],                                                   &
+['Br        ','          ','          ','          ']),                        &
+asad_flux_defn('RXN',50508,'B',.FALSE.,0,4,                                    & !ratb(750)
+['CF2ClBr   ','OH        '],                                                   &
+['Cl        ','BrO       ','          ','          ']),                        &
+asad_flux_defn('RXN',50508,'B',.FALSE.,0,4,                                    & !ratb(751)
+['CF2ClBr   ','O(1D)     '],                                                   &
+['Cl        ','BrO       ','          ','          ']),                        &
+asad_flux_defn('RXN',50508,'B',.FALSE.,0,3,                                    & !ratb(760)
+['CF3Br     ','OH        '],                                                   &
+['Br        ','          ','          ','          ']),                        &
+asad_flux_defn('RXN',50508,'B',.FALSE.,0,3,                                    & !ratb(761)
+['CF3Br     ','O(1D)     '],                                                   &
+['BrO       ','          ','          ','          ']),                        &
+asad_flux_defn('RXN',50509,'J',.FALSE.,0,4,                                    & !ratj(166)
+['CH2Br2    ','PHOTON    '],                                                   &
+['Br        ','Br        ','          ','          ']),                        &
+asad_flux_defn('RXN',50509,'J',.FALSE.,0,4,                                    & !ratj(166)
+['CH2Br2    ','PHOTON    '],                                                   &
+['Br        ','Br        ','          ','          ']),                        &
+asad_flux_defn('RXN',50509,'J',.FALSE.,0,5,                                    & !ratj(167)
+['CHBr3     ','PHOTON    '],                                                   &
+['Br        ','Br        ','Br        ','          ']),                        &
+asad_flux_defn('RXN',50509,'J',.FALSE.,0,5,                                    & !ratj(167)
+['CHBr3     ','PHOTON    '],                                                   &
+['Br        ','Br        ','Br        ','          ']),                        &
+asad_flux_defn('RXN',50509,'J',.FALSE.,0,5,                                    & !ratj(167)
+['CHBr3     ','PHOTON    '],                                                   &
+['Br        ','Br        ','Br        ','          ']),                        &
+asad_flux_defn('RXN',50509,'J',.FALSE.,0,4,                                    & !ratj(178)
+['CH2BrCl   ','PHOTON    '],                                                   &
+['Cl        ','Br        ','          ','          ']),                        &
+asad_flux_defn('RXN',50509,'J',.FALSE.,0,5,                                    & !ratj(179)
+['CHBr2Cl   ','PHOTON    '],                                                   &
+['Cl        ','Br        ','Br        ','          ']),                        &
+asad_flux_defn('RXN',50509,'J',.FALSE.,0,5,                                    & !ratj(179)
+['CHBr2Cl   ','PHOTON    '],                                                   &
+['Cl        ','Br        ','Br        ','          ']),                        &
+asad_flux_defn('RXN',50509,'J',.FALSE.,0,5,                                    & !ratj(180)
+['CHBrCl2   ','PHOTON    '],                                                   &
+['Cl        ','Br        ','Cl        ','          ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,5,                                    & !ratb(762)
+['CH2Br2    ','OH        '],                                                   &
+['Br        ','Br        ','H2O       ','          ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,5,                                    & !ratb(762)
+['CH2Br2    ','OH        '],                                                   &
+['Br        ','Br        ','H2O       ','          ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,5,                                    & !ratb(763)
+['CH2Br2    ','O(1D)     '],                                                   &
+['Br        ','Br        ','OH        ','          ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,5,                                    & !ratb(763)
+['CH2Br2    ','O(1D)     '],                                                   &
+['Br        ','Br        ','OH        ','          ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,5,                                    & !ratb(764)
+['CH2Br2    ','Cl        '],                                                   &
+['Br        ','Br        ','HCl       ','          ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,5,                                     & !ratb(764)
+['CH2Br2    ','Cl        '],                                                   &
+['Br        ','Br        ','HCl       ','          ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,6,                                     & !ratb(765)
+['CHBr3     ','OH        '],                                                   &
+['Br        ','Br        ','Br        ','H2O       ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,6,                                     & !ratb(765)
+['CHBr3     ','OH        '],                                                   &
+['Br        ','Br        ','Br        ','H2O       ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,6,                                     & !ratb(765)
+['CHBr3     ','OH        '],                                                   &
+['Br        ','Br        ','Br        ','H2O       ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,6,                                     & !ratb(766)
+['CHBr3     ','O(1D)     '],                                                   &
+['Br        ','Br        ','Br        ','OH        ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,6,                                     & !ratb(766)
+['CHBr3     ','O(1D)     '],                                                   &
+['Br        ','Br        ','Br        ','OH        ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,6,                                     & !ratb(766)
+['CHBr3     ','O(1D)     '],                                                   &
+['Br        ','Br        ','Br        ','OH        ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,6,                                     & !ratb(767)
+['CHBr3     ','Cl        '],                                                   &
+['Br        ','Br        ','Br        ','HCl       ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,6,                                     & !ratb(767)
+['CHBr3     ','Cl        '],                                                   &
+['Br        ','Br        ','Br        ','HCl       ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,6,                                     & !ratb(767)
+['CHBr3     ','Cl        '],                                                   &
+['Br        ','Br        ','Br        ','HCl       ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,5,                                     & !ratb(768)
+['CH2BrCl   ','OH        '],                                                   &
+['Br        ','Cl        ','H2O       ','          ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,5,                                     & !ratb(769)
+['CH2BrCl   ','Cl        '],                                                   &
+['Br        ','Cl        ','HCl       ','          ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,6,                                     & !ratb(770)
+['CHBr2Cl   ','OH        '],                                                   &
+['Br        ','Cl        ','Br        ','H2O       ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,6,                                     & !ratb(770)
+['CHBr2Cl   ','OH        '],                                                   &
+['Br        ','Cl        ','Br        ','H2O       ']),                        &
+asad_flux_defn('RXN',50509,'B',.FALSE.,0,6,                                     & !ratb(771)
+['CHBrCl2   ','OH        '],                                                   &
+['Br        ','Cl        ','Cl        ','H2O       ']),                        &
+asad_flux_defn('RXN',50510,'J',.FALSE.,0,4,                                     & !ratj(53)
+['MeBr      ','PHOTON    '],                                                   &
+['Br        ','H         ','          ','          ']),                        &
+asad_flux_defn('RXN',50510,'B',.FALSE.,0,4,                                     & !ratb(68)
+['MeBr      ','Cl        '],                                                   &
+['Br        ','HCl       ','          ','          ']),                        &
+asad_flux_defn('RXN',50510,'B',.FALSE.,0,4,                                     & !ratb(69)
+['MeBr      ','O(1D)     '],                                                   &
+['Br        ','OH        ','          ','          ']),                        &
+asad_flux_defn('RXN',50510,'B',.FALSE.,0,4,                                     & !ratb(70)
+['MeBr      ','OH        '],                                                   &
+['Br        ','H2O       ','          ','          '])                         &
+]
+
+
+TYPE(asad_flux_defn), PARAMETER, PUBLIC :: dest_Cly_budget(58) = [             &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,4,                                     & !ratb(14)
+['CF2Cl2    ','O(1D)     '],                                                   &
+['Cl        ','ClO       ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,4,                                     & !ratb(14)
+['CF2Cl2    ','O(1D)     '],                                                   &
+['Cl        ','ClO       ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,5,                                     & !ratb(15)
+['CFCl3     ','O(1D)     '],                                                   &
+['Cl        ','Cl        ','ClO       ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,5,                                     & !ratb(15)
+['CFCl3     ','O(1D)     '],                                                   &
+['Cl        ','Cl        ','ClO       ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,5,                                     & !ratb(15)
+['CFCl3     ','O(1D)     '],                                                   &
+['Cl        ','Cl        ','ClO       ','          ']),                        &
+asad_flux_defn('RXN',50511,'J',.FALSE.,0,5,                                     & !ratj(51)
+['CFCl3     ','PHOTON    '],                                                   &
+['Cl        ','Cl        ','Cl        ','          ']),                        &
+asad_flux_defn('RXN',50511,'J',.FALSE.,0,5,                                     & !ratj(51)
+['CFCl3     ','PHOTON    '],                                                   &
+['Cl        ','Cl        ','Cl        ','          ']),                        &
+asad_flux_defn('RXN',50511,'J',.FALSE.,0,5,                                     & !ratj(51)
+['CFCl3     ','PHOTON    '],                                                   &
+['Cl        ','Cl        ','Cl        ','          ']),                        &
+asad_flux_defn('RXN',50511,'J',.FALSE.,0,4,                                     & !ratj(52)
+['CF2Cl2    ','PHOTON    '],                                                   &
+['Cl        ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'J',.FALSE.,0,4,                                     & !ratj(52)
+['CF2Cl2    ','PHOTON    '],                                                   &
+['Cl        ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'J',.FALSE.,0,4,                                     & !ratj(160)
+['CF2ClBr   ','PHOTON    '],                                                   &
+['Cl        ','Br        ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'J',.FALSE.,0,5,                                     & !ratj(161)
+['CCl4      ','PHOTON    '],                                                   &
+['COCl2     ','Cl        ','Cl        ','          ']),                        &
+asad_flux_defn('RXN',50511,'J',.FALSE.,0,5,                                     & !ratj(161)
+['CCl4      ','PHOTON    '],                                                   &
+['COCl2     ','Cl        ','Cl        ','          ']),                        &
+asad_flux_defn('RXN',50511,'J',.FALSE.,0,5,                                     & !ratj(162)
+['CF2ClCFCl2','PHOTON    '],                                                   &
+['Cl        ','Cl        ','Cl        ','          ']),                        &
+asad_flux_defn('RXN',50511,'J',.FALSE.,0,5,                                     & !ratj(162)
+['CF2ClCFCl2','PHOTON    '],                                                   &
+['Cl        ','Cl        ','Cl        ','          ']),                        &
+asad_flux_defn('RXN',50511,'J',.FALSE.,0,5,                                     & !ratj(162)
+['CF2ClCFCl2','PHOTON    '],                                                   &
+['Cl        ','Cl        ','Cl        ','          ']),                        &
+asad_flux_defn('RXN',50511,'J',.FALSE.,0,3,                                     & !ratj(163)
+['CHF2Cl    ','PHOTON    '],                                                   &
+['Cl        ','          ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'J',.FALSE.,0,4,                                     & !ratj(168)
+['CF2ClCF2Cl','PHOTON    '],                                                   &
+['Cl        ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'J',.FALSE.,0,4,                                     & !ratj(168)
+['CF2ClCF2Cl','PHOTON    '],                                                   &
+['Cl        ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'J',.FALSE.,0,3,                                     & !ratj(169)
+['CF2ClCF3  ','PHOTON    '],                                                   &
+['Cl        ','          ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'J',.FALSE.,0,4,                                     & !ratj(170)
+['MeCFCl2   ','PHOTON    '],                                                   &
+['Cl        ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'J',.FALSE.,0,4,                                     & !ratj(170)
+['MeCFCl2   ','PHOTON    '],                                                   &
+['Cl        ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'J',.FALSE.,0,3,                                     & !ratj(171)
+['MeCF2Cl   ','PHOTON    '],                                                   &
+['Cl        ','          ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,5,                                     & !ratb(746)
+['CFCl3     ','OH        '],                                                   &
+['Cl        ','Cl        ','ClO       ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,5,                                     & !ratb(746)
+['CFCl3     ','OH        '],                                                   &
+['Cl        ','Cl        ','ClO       ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,5,                                     & !ratb(746)
+['CFCl3     ','OH        '],                                                   &
+['Cl        ','Cl        ','ClO       ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,4,                                     & !ratb(747)
+['CF2Cl2    ','OH        '],                                                   &
+['Cl        ','ClO       ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,4,                                     & !ratb(747)
+['CF2Cl2    ','OH        '],                                                   &
+['Cl        ','ClO       ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,4,                                     & !ratb(750)
+['CF2ClBr   ','OH        '],                                                   &
+['Cl        ','BrO       ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,4,                                     & !ratb(751)
+['CF2ClBr   ','O(1D)     '],                                                   &
+['Cl        ','BrO       ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,6,                                     & !ratb(752)
+['CCl4      ','OH        '],                                                   &
+['Cl        ','Cl        ','Cl        ','ClO       ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,6,                                     & !ratb(752)
+['CCl4      ','OH        '],                                                   &
+['Cl        ','Cl        ','Cl        ','ClO       ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,6,                                     & !ratb(752)
+['CCl4      ','OH        '],                                                   &
+['Cl        ','Cl        ','Cl        ','ClO       ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,6,                                     & !ratb(752)
+['CCl4      ','OH        '],                                                   &
+['Cl        ','Cl        ','Cl        ','ClO       ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,6,                                     & !ratb(753)
+['CCl4      ','O(1D)     '],                                                   &
+['Cl        ','Cl        ','Cl        ','ClO       ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,6,                                     & !ratb(753)
+['CCl4      ','O(1D)     '],                                                   &
+['Cl        ','Cl        ','Cl        ','ClO       ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,6,                                     & !ratb(753)
+['CCl4      ','O(1D)     '],                                                   &
+['Cl        ','Cl        ','Cl        ','ClO       ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,6,                                     & !ratb(753)
+['CCl4      ','O(1D)     '],                                                   &
+['Cl        ','Cl        ','Cl        ','ClO       ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,5,                                     & !ratb(754)
+['CF2ClCFCl2','O(1D)     '],                                                   &
+['Cl        ','Cl        ','ClO       ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,5,                                     & !ratb(754)
+['CF2ClCFCl2','O(1D)     '],                                                   &
+['Cl        ','Cl        ','ClO       ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,5,                                     & !ratb(754)
+['CF2ClCFCl2','O(1D)     '],                                                   &
+['Cl        ','Cl        ','ClO       ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,5,                                     & !ratb(755)
+['CF2ClCFCl2','OH        '],                                                   &
+['Cl        ','Cl        ','ClO       ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,5,                                     & !ratb(755)
+['CF2ClCFCl2','OH        '],                                                   &
+['Cl        ','Cl        ','ClO       ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,5,                                     & !ratb(755)
+['CF2ClCFCl2','OH        '],                                                   &
+['Cl        ','Cl        ','ClO       ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,4,                                     & !ratb(756)
+['CHF2Cl    ','OH        '],                                                   &
+['Cl        ','H2O       ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,3,                                     & !ratb(757)
+['CHF2Cl    ','O(1D)     '],                                                   &
+['ClO       ','          ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,4,                                     & !ratb(772)
+['CF2ClCF2Cl','O(1D)     '],                                                   &
+['ClO       ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,4,                                     & !ratb(772)
+['CF2ClCF2Cl','O(1D)     '],                                                   &
+['ClO       ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,3,                                     & !ratb(773)
+['CF2ClCF3  ','O(1D)     '],                                                   &
+['ClO       ','          ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,4,                                     & !ratb(774)
+['MeCFCl2   ','O(1D)     '],                                                   &
+['ClO       ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,4,                                     & !ratb(774)
+['MeCFCl2   ','O(1D)     '],                                                   &
+['ClO       ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,3,                                     & !ratb(775)
+['MeCF2Cl   ','O(1D)     '],                                                   &
+['ClO       ','          ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,4,                                     & !ratb(776)
+['CF2ClCF2Cl','OH        '],                                                   &
+['ClO       ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,4,                                     & !ratb(776)
+['CF2ClCF2Cl','OH        '],                                                   &
+['ClO       ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,3,                                     & !ratb(777)
+['CF2ClCF3  ','OH        '],                                                   &
+['ClO       ','          ','          ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,5,                                     & !ratb(778)
+['MeCFCl2   ','OH        '],                                                   &
+['Cl        ','Cl        ','H2O       ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,5,                                     & !ratb(778)
+['MeCFCl2   ','OH        '],                                                   &
+['Cl        ','Cl        ','H2O       ','          ']),                        &
+asad_flux_defn('RXN',50511,'B',.FALSE.,0,4,                                     & !ratb(779)
+['MeCF2Cl   ','OH        '],                                                   &
+['Cl        ','H2O       ','          ','          '])                         &
+]
+
+TYPE(asad_flux_defn), PARAMETER, PUBLIC :: dest_Cly_budget_2(39) = [           &
+asad_flux_defn('RXN',50512,'J',.FALSE.,0,4,                                     & !ratj(172)
+['CH2Cl2    ','PHOTON    '],                                                   &
+['Cl        ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50512,'J',.FALSE.,0,4,                                     & !ratj(172)
+['CH2Cl2    ','PHOTON    '],                                                   &
+['Cl        ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50512,'J',.FALSE.,0,4,                                     & !ratj(173)
+['CHCl3     ','PHOTON    '],                                                   &
+['CHCl2O2   ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50512,'J',.FALSE.,0,4,                                     & !ratj(174)
+['C2H4Cl2   ','PHOTON    '],                                                   &
+['Cl        ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50512,'J',.FALSE.,0,4,                                     & !ratj(174)
+['C2H4Cl2   ','PHOTON    '],                                                   &
+['Cl        ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50512,'J',.FALSE.,0,4,                                     & !ratj(178)
+['CH2BrCl   ','PHOTON    '],                                                   &
+['Cl        ','Br        ','          ','          ']),                        &
+asad_flux_defn('RXN',50512,'J',.FALSE.,0,5,                                     & !ratj(179)
+['CHBr2Cl   ','PHOTON    '],                                                   &
+['Cl        ','Br        ','Br        ','          ']),                        &
+asad_flux_defn('RXN',50512,'J',.FALSE.,0,5,                                     & !ratj(180)
+['CHBrCl2   ','PHOTON    '],                                                   &
+['Cl        ','Br        ','Cl        ','          ']),                        &
+asad_flux_defn('RXN',50512,'J',.FALSE.,0,5,                                     & !ratj(180)
+['CHBrCl2   ','PHOTON    '],                                                   &
+['Cl        ','Br        ','Cl        ','          ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,5,                                     & !ratb(768)
+['CH2BrCl   ','OH        '],                                                   &
+['Br        ','Cl        ','H2O       ','          ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,5,                                     & !ratb(769)
+['CH2BrCl   ','Cl        '],                                                   &
+['Br        ','Cl        ','HCl       ','          ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,6,                                     & !ratb(770)
+['CHBr2Cl   ','OH        '],                                                   &
+['Br        ','Cl        ','Br        ','H2O       ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,6,                                     & !ratb(771)
+['CHBrCl2   ','OH        '],                                                   &
+['Br        ','Cl        ','Cl        ','H2O       ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,6,                                     & !ratb(771)
+['CHBrCl2   ','OH        '],                                                   &
+['Br        ','Cl        ','Cl        ','H2O       ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,5,                                     & !ratb(781)
+['CHCl3     ','OH        '],                                                   &
+['COCl2     ','Cl        ','H2O       ','          ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,5,                                     & !ratb(782)
+['C2H4Cl2   ','OH        '],                                                   &
+['Cl        ','Cl        ','H2O       ','          ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,5,                                     & !ratb(782)
+['C2H4Cl2   ','OH        '],                                                   &
+['Cl        ','Cl        ','H2O       ','          ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,5,                                     & !ratb(784)
+['CHCl3     ','Cl        '],                                                   &
+['COCl2     ','Cl        ','HCl       ','          ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,5,                                     & !ratb(785)
+['C2H4Cl2   ','Cl        '],                                                   &
+['Cl        ','Cl        ','HCl       ','          ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,5,                                     & !ratb(785)
+['C2H4Cl2   ','Cl        '],                                                   &
+['Cl        ','Cl        ','HCl       ','          ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,6,                                     & !ratb(787)
+['CHCl2O2   ','NO        '],                                                   &
+['Cl        ','NO2       ','CO        ','HO2       ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,6,                                     & !ratb(787)
+['CHCl2O2   ','NO        '],                                                   &
+['Cl        ','NO2       ','CO        ','HO2       ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,6,                                     & !ratb(788)
+['CHCl2O2   ','NO3       '],                                                   &
+['Cl        ','NO2       ','CO        ','HO2       ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,6,                                     & !ratb(788)
+['CHCl2O2   ','NO3       '],                                                   &
+['Cl        ','NO2       ','CO        ','HO2       ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,6,                                     & !ratb(790)
+['CHCl2O2   ','HO2       '],                                                   &
+['HO2       ','CO        ','Cl        ','HOCl      ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,6,                                     & !ratb(790)
+['CHCl2O2   ','HO2       '],                                                   &
+['HO2       ','CO        ','Cl        ','HOCl      ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,6,                                     & !ratb(791)
+['CHCl2O2   ','MeOO      '],                                                   &
+['Cl        ','HO2       ','CO        ','HCHO      ']),                        &
+asad_flux_defn('RXN',50512,'B',.FALSE.,0,6,                                     & !ratb(791)
+['CHCl2O2   ','MeOO      '],                                                   &
+['Cl        ','HO2       ','CO        ','HCHO      ']),                        &
+asad_flux_defn('RXN',50513,'J',.FALSE.,0,4,                                     & !ratj(159)
+['MeCl      ','PHOTON    '],                                                   &
+['Cl        ','H         ','          ','          ']),                        &
+asad_flux_defn('RXN',50513,'B',.FALSE.,0,4,                                     & !ratb(748)
+['MeCl      ','OH        '],                                                   &
+['Cl        ','H2O       ','          ','          ']),                        &
+asad_flux_defn('RXN',50513,'B',.FALSE.,0,3,                                     & !ratb(749)
+['MeCl      ','O(1D)     '],                                                   &
+['ClO       ','          ','          ','          ']),                        &
+asad_flux_defn('RXN',50514,'B',.FALSE.,0,5,                                     & !ratb(758)
+['MeCCl3    ','OH        '],                                                   &
+['COCl2     ','Cl        ','H2O       ','          ']),                        &
+asad_flux_defn('RXN',50515,'B',.FALSE.,0,5,                                     & !ratb(759)
+['MeCCl3    ','O(1D)     '],                                                   &
+['Cl        ','Cl        ','ClO       ','          ']),                        &
+asad_flux_defn('RXN',50516,'J',.FALSE.,0,5,                                     & !ratj(164)
+['MeCCl3    ','PHOTON    '],                                                   &
+['Cl        ','Cl        ','Cl        ','          ']),                        &
+asad_flux_defn('RXN',50517,'B',.FALSE.,0,4,                                     & !ratb(786)
+['C2Cl4     ','OH        '],                                                   &
+['COCl2     ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50518,'T',.FALSE.,0,4,                                     & !ratt(52)
+['Cl        ','C2Cl4     '],                                                   &
+['Cl        ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50519,'J',.FALSE.,0,6,                                     & !ratj(175)
+['C2Cl4     ','PHOTON    '],                                                   &
+['Cl        ','Cl        ','Cl        ','Cl        ']),                        &
+asad_flux_defn('RXN',50520,'B',.FALSE.,0,5,                                     & !ratb(800)
+['COCl2     ','O(1D)     '],                                                   &
+['CO        ','ClO       ','Cl        ','          ']),                        &
+asad_flux_defn('RXN',50521,'J',.FALSE.,0,5,                                     & !ratj(176)
+['COCl2     ','PHOTON    '],                                                   &
+['Cl        ','Cl        ','CO        ','          '])                         &
+]
+
+TYPE(asad_flux_defn), PARAMETER, PUBLIC :: dest_COCl2_budget(9) = [            &
+asad_flux_defn('RXN',50522,'B',.FALSE.,0,5,                                     & !ratb(758)
+['MeCCl3    ','OH        '],                                                   &
+['COCl2     ','Cl        ','H2O       ','          ']),                        &
+asad_flux_defn('RXN',50523,'B',.FALSE.,0,5,                                     & !ratb(781)
+['CHCl3     ','OH        '],                                                   &
+['COCl2     ','Cl        ','H2O       ','          ']),                        &
+asad_flux_defn('RXN',50524,'B',.FALSE.,0,5,                                     & !ratb(784)
+['CHCl3     ','Cl        '],                                                   &
+['COCl2     ','Cl        ','HCl       ','          ']),                        &
+asad_flux_defn('RXN',50525,'B',.FALSE.,0,4,                                     & !ratb(786)
+['C2Cl4     ','OH        '],                                                   &
+['COCl2     ','Cl        ','          ','          ']),                        &
+asad_flux_defn('RXN',50526,'B',.FALSE.,0,4,                                     & !ratb(789)
+['CHCl2O2   ','HO2       '],                                                   &
+['COCl2     ','H2O       ','          ','          ']),                        &
+asad_flux_defn('RXN',50527,'B',.FALSE.,0,5,                                     & !ratb(792)
+['CHCl2O2   ','MeOO      '],                                                   &
+['COCl2     ','HCHO      ','HO2       ','          ']),                        &
+asad_flux_defn('RXN',50528,'B',.FALSE.,0,5,                                     & !ratb(800)
+['COCl2     ','O(1D)     '],                                                   &
+['CO        ','ClO       ','Cl        ','          ']),                        &
+asad_flux_defn('RXN',50529,'J',.FALSE.,0,5,                                     & !ratj(161)
+['CCl4      ','PHOTON    '],                                                   &
+['COCl2     ','Cl        ','Cl        ','          ']),                        &
+asad_flux_defn('RXN',50530,'J',.FALSE.,0,5,                                     & !ratj(176)
+['COCl2     ','PHOTON    '],                                                   &
+['Cl        ','Cl        ','CO        ','          '])                         &
+]
+
+
+TYPE(asad_flux_defn), PARAMETER, PUBLIC :: dest_OH_prod(46) = [                &
+       asad_flux_defn('RXN',50531,'B',.FALSE.,0,5,                              & !ratb(24)
+       ['Cl        ','HOCl      '],                                            &
+       ['Cl        ','Cl        ','OH        ','          ']),                 &
+       asad_flux_defn('RXN',50531,'B',.FALSE.,0,4,                              & !ratb(111)
+       ['O(1D)     ','HCl       '],                                            &
+       ['OH        ','Cl        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50531,'B',.FALSE.,0,4,                              & !ratb(125)
+       ['O(3P)     ','HCl       '],                                            &
+       ['OH        ','Cl        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50531,'B',.FALSE.,0,4,                              & !ratb(127)
+       ['O(3P)     ','HOCl      '],                                            &
+       ['OH        ','ClO       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50532,'B',.FALSE.,0,4,                              & !ratb(108)
+       ['O(1D)     ','HBr       '],                                            &
+       ['OH        ','Br        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50532,'B',.FALSE.,0,4,                              & !ratb(123)
+       ['O(3P)     ','HBr       '],                                            &
+       ['OH        ','Br        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50533,'B',.FALSE.,0,4,                              & !ratb(69)
+       ['MeBr      ','O(1D)     '],                                            &
+       ['Br        ','OH        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50533,'B',.FALSE.,0,5,                              & !ratb(763)
+       ['CH2Br2    ','O(1D)     '],                                            &
+       ['Br        ','Br        ','OH        ','          ']),                 &
+       asad_flux_defn('RXN',50533,'B',.FALSE.,0,6,                              & !ratb(766)
+       ['CHBr3     ','O(1D)     '],                                            &
+       ['Br        ','Br        ','Br        ','OH        ']),                 &
+       asad_flux_defn('RXN',50534,'J',.FALSE.,0,5,                              & !ratj(1)
+       ['EtOOH     ','PHOTON    '],                                            &
+       ['MeCHO     ','HO2       ','OH        ','          ']),                 &
+       asad_flux_defn('RXN',50534,'J',.FALSE.,0,5,                              & !ratj(9)
+       ['MeOOH     ','PHOTON    '],                                            &
+       ['HO2       ','HCHO      ','OH        ','          ']),                 &
+       asad_flux_defn('RXN',50534,'J',.FALSE.,0,5,                              & !ratj(21)
+       ['n-PrOOH   ','PHOTON    '],                                            &
+       ['EtCHO     ','HO2       ','OH        ','          ']),                 &
+       asad_flux_defn('RXN',50534,'J',.FALSE.,0,5,                              & !ratj(22)
+       ['i-PrOOH   ','PHOTON    '],                                            &
+       ['Me2CO     ','HO2       ','OH        ','          ']),                 &
+       asad_flux_defn('RXN',50534,'J',.FALSE.,0,5,                              & !ratj(23)
+       ['MeCOCH2OOH','PHOTON    '],                                            &
+       ['MeCO3     ','HCHO      ','OH        ','          ']),                 &
+       asad_flux_defn('RXN',50534,'J',.FALSE.,0,6,                              & !ratj(26)
+       ['ISOOH     ','PHOTON    '],                                            &
+       ['OH        ','MACR      ','HCHO      ','HO2       ']),                 &
+       asad_flux_defn('RXN',50534,'J',.FALSE.,0,6,                              & !ratj(30)
+       ['MACROOH   ','PHOTON    '],                                            &
+       ['OH        ','HO2       ','OH        ','HO2       ']),                 &
+       asad_flux_defn('RXN',50534,'J',.FALSE.,0,6,                              & !ratj(30)
+       ['MACROOH   ','PHOTON    '],                                            &
+       ['OH        ','HO2       ','OH        ','HO2       ']),                 &
+       asad_flux_defn('RXN',50534,'J',.FALSE.,0,4,                              & !ratj(35)
+       ['MeCO3H    ','PHOTON    '],                                            &
+       ['MeOO      ','OH        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50535,'J',.FALSE.,0,4,                              & !ratj(6)
+       ['HONO2     ','PHOTON    '],                                            &
+       ['OH        ','NO2       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50535,'J',.FALSE.,0,4,                              & !ratj(18)
+       ['HONO      ','PHOTON    '],                                            &
+       ['OH        ','NO        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50535,'J',.FALSE.,0,4,                              & !ratj(56)
+       ['HO2NO2    ','PHOTON    '],                                            &
+       ['OH        ','NO3       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50536,'B',.FALSE.,0,4,                              & !ratb(106)
+       ['O(1D)     ','H2O       '],                                            &
+       ['OH        ','OH        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50537,'B',.FALSE.,0,4,                              & !ratb(62)
+       ['HO2       ','O3        '],                                            &
+       ['OH        ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50538,'B',.FALSE.,0,4,                              & !ratb(60)
+       ['HO2       ','NO        '],                                            &
+       ['OH        ','NO2       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50539,'B',.FALSE.,0,4,                              & !ratb(122)
+       ['O(3P)     ','H2O2      '],                                            &
+       ['OH        ','HO2       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50540,'J',.FALSE.,0,4,                              & !ratj(2)
+       ['H2O2      ','PHOTON    '],                                            &
+       ['OH        ','OH        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50541,'J',.FALSE.,0,4,                              & !ratj(49)
+       ['HOCl      ','PHOTON    '],                                            &
+       ['OH        ','Cl        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50542,'J',.FALSE.,0,4,                              & !ratj(43)
+       ['HOBr      ','PHOTON    '],                                            &
+       ['OH        ','Br        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50543,'B',.FALSE.,0,4,                              & !ratb(22)
+       ['Cl        ','HO2       '],                                            &
+       ['ClO       ','OH        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50544,'B',.FALSE.,1,4,                              & !ratb(138)
+       ['O3        ','MACR      '],                                            &
+       ['OH        ','MeCO3     ','          ','          ']),                 &
+       asad_flux_defn('RXN',50544,'B',.FALSE.,2,4,                              & !ratb(139)
+       ['O3        ','MACR      '],                                            &
+       ['OH        ','MeCO3     ','          ','          ']),                 &
+       asad_flux_defn('RXN',50545,'B',.FALSE.,0,4,                              & !ratb(133)
+       ['O3        ','C5H8      '],                                            &
+       ['HO2       ','OH        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50546,'B',.FALSE.,0,4,                              & !ratb(45)
+       ['H         ','HO2       '],                                            &
+       ['OH        ','OH        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50546,'B',.FALSE.,0,4,                              & !ratb(45)
+       ['H         ','HO2       '],                                            &
+       ['OH        ','OH        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50546,'J',.FALSE.,0,4,                              & !ratj(45)
+       ['H2O       ','PHOTON    '],                                            &
+       ['OH        ','H         ','          ','          ']),                 &
+       asad_flux_defn('RXN',50546,'B',.FALSE.,0,4,                              & !ratb(46)
+       ['H         ','NO2       '],                                            &
+       ['OH        ','NO        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50546,'B',.FALSE.,0,4,                              & !ratb(47)
+       ['H         ','O3        '],                                            &
+       ['OH        ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50546,'B',.FALSE.,0,4,                              & !ratb(56)
+       ['HO2       ','MeCO3     '],                                            &
+       ['OH        ','MeOO      ','          ','          ']),                 &
+       asad_flux_defn('RXN',50546,'J',.FALSE.,0,5,                              & !ratj(59)
+       ['H2SO4     ','PHOTON    '],                                            &
+       ['SO3       ','OH        ','H         ','          ']),                 &
+       asad_flux_defn('RXN',50546,'B',.FALSE.,0,4,                              & !ratb(61)
+       ['HO2       ','NO3       '],                                            &
+       ['OH        ','NO2       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50546,'B',.FALSE.,0,4,                              & !ratb(103)
+       ['O(1D)     ','CH4       '],                                            &
+       ['OH        ','MeOO      ','          ','          ']),                 &
+       asad_flux_defn('RXN',50546,'B',.FALSE.,0,4,                              & !ratb(105)
+       ['O(1D)     ','H2        '],                                            &
+       ['OH        ','H         ','          ','          ']),                 &
+       asad_flux_defn('RXN',50546,'B',.FALSE.,0,4,                              & !ratb(126)
+       ['O(3P)     ','HO2       '],                                            &
+       ['OH        ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50546,'B',.FALSE.,0,6,                              & !ratb(205)
+       ['H2S       ','O(3P)     '],                                            &
+       ['OH        ','SO2       ','OH        ','O(3P)     ']),                 &
+       asad_flux_defn('RXN',50546,'B',.FALSE.,0,6,                              & !ratb(205)
+       ['H2S       ','O(3P)     '],                                            &
+       ['OH        ','SO2       ','OH        ','O(3P)     ']),                 &
+       asad_flux_defn('RXN',50546,'B',.FALSE.,0,5,                              & !ratb(745)
+       ['HO2       ','EtCO3     '],                                            &
+       ['OH        ','EtOO      ','CO2       ','          '])                  &
+       ]
+
+
+
+TYPE(asad_flux_defn), PARAMETER, PUBLIC :: dest_Ox_loss(67) = [                &
+       asad_flux_defn('RXN',50547,'B',.FALSE.,0,5,                              & !ratb(6)
+       ['BrO       ','BrO       '],                                            &
+       ['Br        ','Br        ','O2        ','          ']),                 &
+       asad_flux_defn('RXN',50547,'B',.FALSE.,0,5,                              & !ratb(6)
+       ['BrO       ','BrO       '],                                            &
+       ['Br        ','Br        ','O2        ','          ']),                 &
+       asad_flux_defn('RXN',50547,'B',.FALSE.,0,5,                              & !ratb(7)
+       ['BrO       ','ClO       '],                                            &
+       ['Br        ','Cl        ','O2        ','          ']),                 &
+       asad_flux_defn('RXN',50547,'H',.FALSE.,0,4,                              & !rath(8)
+       ['HOBr      ','HCl       '],                                            &
+       ['BrCl      ','H2O       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50547,'B',.FALSE.,0,4,                              & !ratb(9)
+       ['BrO       ','ClO       '],                                            &
+       ['BrCl      ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50547,'H',.FALSE.,0,4,                              & !rath(9)
+       ['BrONO2    ','HCl       '],                                            &
+       ['BrCl      ','HONO2     ','          ','          ']),                 &
+       asad_flux_defn('RXN',50547,'B',.FALSE.,0,4,                              & !ratb(13)
+       ['BrO       ','OH        '],                                            &
+       ['Br        ','HO2       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50547,'H',.FALSE.,0,4,                              & !rath(22)
+       ['HOBr      ','HBr       '],                                            &
+       ['Br2       ','H2O       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50547,'H',.FALSE.,0,4,                              & !rath(23)
+       ['BrONO2    ','HBr       '],                                            &
+       ['Br2       ','HONO2     ','          ','          ']),                 &
+       asad_flux_defn('RXN',50547,'J',.FALSE.,0,4,                              & !ratj(43)
+       ['HOBr      ','PHOTON    '],                                            &
+       ['OH        ','Br        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50547,'B',.FALSE.,0,4,                              & !ratb(793)
+       ['BrO       ','BrO       '],                                            &
+       ['Br2       ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50547,'B',.FALSE.,0,4,                              & !ratb(793)
+       ['BrO       ','BrO       '],                                            &
+       ['Br2       ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50548,'B',.FALSE.,0,5,                              & !ratb(1)
+       ['Br        ','Cl2O2     '],                                            &
+       ['BrCl      ','Cl        ','O2        ','          ']),                 &
+       asad_flux_defn('RXN',50548,'B',.FALSE.,0,5,                              & !ratb(1)
+       ['Br        ','Cl2O2     '],                                            &
+       ['BrCl      ','Cl        ','O2        ','          ']),                 &
+       asad_flux_defn('RXN',50548,'H',.FALSE.,0,4,                              & !rath(6)
+       ['ClONO2    ','HBr       '],                                            &
+       ['BrCl      ','HONO2     ','          ','          ']),                 &
+       asad_flux_defn('RXN',50548,'B',.FALSE.,0,5,                              & !ratb(7)
+       ['BrO       ','ClO       '],                                            &
+       ['Br        ','Cl        ','O2        ','          ']),                 &
+       asad_flux_defn('RXN',50548,'H',.FALSE.,0,4,                              & !rath(7)
+       ['HOCl      ','HBr       '],                                            &
+       ['BrCl      ','H2O       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50548,'B',.FALSE.,0,4,                              & !ratb(9)
+       ['BrO       ','ClO       '],                                            &
+       ['BrCl      ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50548,'B',.FALSE.,0,5,                              & !ratb(17)
+       ['Cl        ','Cl2O2     '],                                            &
+       ['Cl        ','Cl        ','Cl        ','          ']),                 &
+       asad_flux_defn('RXN',50548,'B',.FALSE.,0,5,                              & !ratb(17)
+       ['Cl        ','Cl2O2     '],                                            &
+       ['Cl        ','Cl        ','Cl        ','          ']),                 &
+       asad_flux_defn('RXN',50548,'H',.FALSE.,0,4,                              & !rath(19)
+       ['ClONO2    ','HCl       '],                                            &
+       ['Cl2       ','HONO2     ','          ','          ']),                 &
+       asad_flux_defn('RXN',50548,'H',.FALSE.,0,4,                              & !rath(20)
+       ['HOCl      ','HCl       '],                                            &
+       ['Cl2       ','H2O       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50548,'B',.FALSE.,0,5,                              & !ratb(24)
+       ['Cl        ','HOCl      '],                                            &
+       ['Cl        ','Cl        ','OH        ','          ']),                 &
+       asad_flux_defn('RXN',50548,'B',.FALSE.,0,5,                              & !ratb(34)
+       ['ClO       ','MeOO      '],                                            &
+       ['Cl        ','HCHO      ','HO2       ','          ']),                 &
+       asad_flux_defn('RXN',50548,'B',.FALSE.,0,5,                              & !ratb(36)
+       ['ClO       ','NO3       '],                                            &
+       ['Cl        ','O2        ','NO2       ','          ']),                 &
+       asad_flux_defn('RXN',50548,'J',.FALSE.,0,4,                              & !ratj(49)
+       ['HOCl      ','PHOTON    '],                                            &
+       ['OH        ','Cl        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50548,'J',.FALSE.,0,5,                              & !ratj(50)
+       ['Cl2O2     ','PHOTON    '],                                            &
+       ['Cl        ','Cl        ','O2        ','          ']),                 &
+       asad_flux_defn('RXN',50548,'J',.FALSE.,0,5,                              & !ratj(50)
+       ['Cl2O2     ','PHOTON    '],                                            &
+       ['Cl        ','Cl        ','O2        ','          ']),                 &
+       asad_flux_defn('RXN',50548,'B',.FALSE.,0,4,                              & !ratb(147)
+       ['OH        ','ClO       '],                                            &
+       ['HCl       ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50548,'B',.FALSE.,0,4,                              & !ratb(148)
+       ['OH        ','ClO       '],                                            &
+       ['HO2       ','Cl        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50548,'B',.FALSE.,0,4,                              & !ratb(186)
+       ['OH        ','OClO      '],                                            &
+       ['HOCl      ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50548,'B',.FALSE.,1,4,                              & !ratb(796)
+       ['ClO       ','ClO       '],                                            &
+       ['Cl2       ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50548,'B',.FALSE.,1,4,                              & !ratb(796)
+       ['ClO       ','ClO       '],                                            &
+       ['Cl2       ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50548,'B',.FALSE.,2,4,                              & !ratb(797)
+       ['ClO       ','ClO       '],                                            &
+       ['Cl2       ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50548,'B',.FALSE.,2,4,                              & !ratb(797)
+       ['ClO       ','ClO       '],                                            &
+       ['Cl2       ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50549,'H',.FALSE.,0,4,                              & !rath(4)
+       ['N2O5      ','H2O       '],                                            &
+       ['HONO2     ','HONO2     ','          ','          ']),                 &
+       asad_flux_defn('RXN',50549,'J',.FALSE.,0,4,                              & !ratj(12)
+       ['NO3       ','PHOTON    '],                                            &
+       ['NO        ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50549,'J',.FALSE.,0,4,                              & !ratj(12)
+       ['NO3       ','PHOTON    '],                                            &
+       ['NO        ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50549,'H',.FALSE.,0,5,                              & !rath(13)
+       ['N2O5      ','HBr       '],                                            &
+       ['Br        ','NO2       ','HONO2     ','          ']),                 &
+       asad_flux_defn('RXN',50549,'H',.FALSE.,0,4,                              & !rath(21)
+       ['N2O5      ','HCl       '],                                            &
+       ['ClNO2     ','HONO2     ','          ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,5,                              & !ratb(36)
+       ['ClO       ','NO3       '],                                            &
+       ['Cl        ','O2        ','NO2       ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,5,                              & !ratb(39)
+       ['EtCO3     ','NO3       '],                                            &
+       ['EtOO      ','CO2       ','NO2       ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,5,                              & !ratb(42)
+       ['EtOO      ','NO3       '],                                            &
+       ['MeCHO     ','HO2       ','NO2       ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,4,                              & !ratb(46)
+       ['H         ','NO2       '],                                            &
+       ['OH        ','NO        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,4,                              & !ratb(61)
+       ['HO2       ','NO3       '],                                            &
+       ['OH        ','NO2       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,5,                              & !ratb(72)
+       ['MeCO3     ','NO3       '],                                            &
+       ['MeOO      ','CO2       ','NO2       ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,5,                              & !ratb(74)
+       ['MeCOCH2OO ','NO3       '],                                            &
+       ['MeCO3     ','HCHO      ','NO2       ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,5,                              & !ratb(81)
+       ['MeOO      ','NO3       '],                                            &
+       ['HO2       ','HCHO      ','NO2       ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,4,                              & !ratb(85)
+       ['N2O5      ','H2O       '],                                            &
+       ['HONO2     ','HONO2     ','          ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,5,                              & !ratb(92)
+       ['NO2       ','NO3       '],                                            &
+       ['NO        ','NO2       ','O2        ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,5,                              & !ratb(92)
+       ['NO2       ','NO3       '],                                            &
+       ['NO        ','NO2       ','O2        ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,3,                              & !ratb(95)
+       ['NO3       ','C5H8      '],                                            &
+       ['ISON      ','          ','          ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,4,                              & !ratb(96)
+       ['NO3       ','EtCHO     '],                                            &
+       ['HONO2     ','EtCO3     ','          ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,5,                              & !ratb(97)
+       ['NO3       ','HCHO      '],                                            &
+       ['HONO2     ','HO2       ','CO        ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,5,                              & !ratb(98)
+       ['NO3       ','MGLY      '],                                            &
+       ['MeCO3     ','CO        ','HONO2     ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,4,                              & !ratb(99)
+       ['NO3       ','Me2CO     '],                                            &
+       ['HONO2     ','MeCOCH2OO ','          ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,4,                              & !ratb(100)
+       ['NO3       ','MeCHO     '],                                            &
+       ['HONO2     ','MeCO3     ','          ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,4,                              & !ratb(184)
+       ['OH        ','NO3       '],                                            &
+       ['HO2       ','NO2       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,5,                              & !ratb(195)
+       ['i-PrOO    ','NO3       '],                                            &
+       ['Me2CO     ','HO2       ','NO2       ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,5,                              & !ratb(197)
+       ['n-PrOO    ','NO3       '],                                            &
+       ['EtCHO     ','HO2       ','NO2       ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,3,                              & !ratb(202)
+       ['DMS       ','NO3       '],                                            &
+       ['SO2       ','          ','          ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,3,                              & !ratb(202)
+       ['DMS       ','NO3       '],                                            &
+       ['SO2       ','          ','          ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,3,                              & !ratb(213)
+       ['Monoterp  ','NO3       '],                                            &
+       ['Sec_Org   ','          ','          ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,3,                              & !ratb(213)
+       ['Monoterp  ','NO3       '],                                            &
+       ['Sec_Org   ','          ','          ','          ']),                 &
+       asad_flux_defn('RXN',50549,'B',.FALSE.,0,6,                              & !ratb(788)
+       ['CHCl2O2   ','NO3       '],                                            &
+       ['Cl        ','NO2       ','CO        ','HO2       ']),                 &
+       asad_flux_defn('RXN',50550,'B',.FALSE.,0,4,                              & !ratb(118)
+       ['O(3P)     ','BrO       '],                                            &
+       ['O2        ','Br        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50550,'B',.FALSE.,0,4,                              & !ratb(118)
+       ['O(3P)     ','BrO       '],                                            &
+       ['O2        ','Br        ','          ','          '])                  &
+]
+
+TYPE(asad_flux_defn), PARAMETER, PUBLIC :: dest_Ox_loss_2(48) = [              &
+       asad_flux_defn('RXN',50551,'B',.FALSE.,0,4,                              & !ratb(119)
+       ['O(3P)     ','ClO       '],                                            &
+       ['Cl        ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50551,'B',.FALSE.,0,4,                              & !ratb(119)
+       ['O(3P)     ','ClO       '],                                            &
+       ['Cl        ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50551,'B',.FALSE.,0,4,                              & !ratb(131)
+       ['O(3P)     ','OClO      '],                                            &
+       ['O2        ','ClO       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50551,'B',.FALSE.,0,4,                              & !ratb(131)
+       ['O(3P)     ','OClO      '],                                            &
+       ['O2        ','ClO       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50552,'B',.FALSE.,0,4,                              & !ratb(128)
+       ['O(3P)     ','NO2       '],                                            &
+       ['NO        ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50552,'B',.FALSE.,0,4,                              & !ratb(128)
+       ['O(3P)     ','NO2       '],                                            &
+       ['NO        ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50552,'B',.FALSE.,0,4,                              & !ratb(129)
+       ['O(3P)     ','NO3       '],                                            &
+       ['O2        ','NO2       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50552,'B',.FALSE.,0,4,                              & !ratb(129)
+       ['O(3P)     ','NO3       '],                                            &
+       ['O2        ','NO2       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50553,'B',.FALSE.,0,4,                              & !ratb(69)
+       ['MeBr      ','O(1D)     '],                                            &
+       ['Br        ','OH        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50553,'B',.FALSE.,0,4,                              & !ratb(108)
+       ['O(1D)     ','HBr       '],                                            &
+       ['OH        ','Br        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50553,'B',.FALSE.,0,4,                              & !ratb(123)
+       ['O(3P)     ','HBr       '],                                            &
+       ['OH        ','Br        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50553,'B',.FALSE.,0,5,                              & !ratb(763)
+       ['CH2Br2    ','O(1D)     '],                                            &
+       ['Br        ','Br        ','OH        ','          ']),                 &
+       asad_flux_defn('RXN',50553,'B',.FALSE.,0,6,                              & !ratb(766)
+       ['CHBr3     ','O(1D)     '],                                            &
+       ['Br        ','Br        ','Br        ','OH        ']),                 &
+       asad_flux_defn('RXN',50554,'B',.FALSE.,0,4,                              & !ratb(111)
+       ['O(1D)     ','HCl       '],                                            &
+       ['OH        ','Cl        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50554,'B',.FALSE.,0,4,                              & !ratb(125)
+       ['O(3P)     ','HCl       '],                                            &
+       ['OH        ','Cl        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50554,'B',.FALSE.,0,4,                              & !ratb(127)
+       ['O(3P)     ','HOCl      '],                                            &
+       ['OH        ','ClO       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50555,'B',.FALSE.,0,4,                              & !ratb(106)
+       ['O(1D)     ','H2O       '],                                            &
+       ['OH        ','OH        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50556,'B',.FALSE.,0,4,                              & !ratb(62)
+       ['HO2       ','O3        '],                                            &
+       ['OH        ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50557,'B',.FALSE.,0,4,                              & !ratb(185)
+       ['OH        ','O3        '],                                            &
+       ['HO2       ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'T',.FALSE.,0,4,                              & !ratt(4)
+       ['O(1D)     ','N2        '],                                            &
+       ['N2O       ','m         ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'H',.FALSE.,0,3,                              & !rath(15)
+       ['SO2       ','O3        '],                                            &
+       ['NULL1     ','          ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'H',.FALSE.,0,3,                              & !rath(16)
+       ['SO2       ','O3        '],                                            &
+       ['NULL2     ','          ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,4,                              & !ratb(47)
+       ['H         ','O3        '],                                            &
+       ['OH        ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,4,                              & !ratb(101)
+       ['O(1D)     ','CH4       '],                                            &
+       ['HCHO      ','H2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,5,                              & !ratb(102)
+       ['O(1D)     ','CH4       '],                                            &
+       ['HCHO      ','HO2       ','HO2       ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,4,                              & !ratb(103)
+       ['O(1D)     ','CH4       '],                                            &
+       ['OH        ','MeOO      ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,4,                              & !ratb(105)
+       ['O(1D)     ','H2        '],                                            &
+       ['OH        ','H         ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,4,                              & !ratb(113)
+       ['O(1D)     ','N2O       '],                                            &
+       ['N2        ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,4,                              & !ratb(114)
+       ['O(1D)     ','N2O       '],                                            &
+       ['NO        ','NO        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,4,                              & !ratb(117)
+       ['O(1D)     ','O3        '],                                            &
+       ['O2        ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,4,                              & !ratb(117)
+       ['O(1D)     ','O3        '],                                            &
+       ['O2        ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,4,                              & !ratb(122)
+       ['O(3P)     ','H2O2      '],                                            &
+       ['OH        ','HO2       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,4,                              & !ratb(126)
+       ['O(3P)     ','HO2       '],                                            &
+       ['OH        ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,4,                              & !ratb(130)
+       ['O(3P)     ','O3        '],                                            &
+       ['O2        ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,4,                              & !ratb(130)
+       ['O(3P)     ','O3        '],                                            &
+       ['O2        ','O2        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,4,                              & !ratb(132)
+       ['O(3P)     ','OH        '],                                            &
+       ['O2        ','H         ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,4,                              & !ratb(133)
+       ['O3        ','C5H8      '],                                            &
+       ['HO2       ','OH        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,6,                              & !ratb(134)
+       ['O3        ','C5H8      '],                                            &
+       ['MACR      ','HCHO      ','MACRO2    ','MeCO3     ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,6,                              & !ratb(135)
+       ['O3        ','C5H8      '],                                            &
+       ['MeOO      ','HCOOH     ','CO        ','H2O2      ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,1,6,                              & !ratb(136)
+       ['O3        ','MACR      '],                                            &
+       ['MGLY      ','HCOOH     ','HO2       ','CO        ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,2,6,                              & !ratb(137)
+       ['O3        ','MACR      '],                                            &
+       ['MGLY      ','HCOOH     ','HO2       ','CO        ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,1,4,                              & !ratb(138)
+       ['O3        ','MACR      '],                                            &
+       ['OH        ','MeCO3     ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,2,4,                              & !ratb(139)
+       ['O3        ','MACR      '],                                            &
+       ['OH        ','MeCO3     ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,5,                              & !ratb(198)
+       ['CS2       ','O(3P)     '],                                            &
+       ['CO        ','SO2       ','SO2       ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,6,                              & !ratb(205)
+       ['H2S       ','O(3P)     '],                                            &
+       ['OH        ','SO2       ','OH        ','O(3P)     ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,4,                              & !ratb(207)
+       ['COS       ','O(3P)     '],                                            &
+       ['CO        ','SO2       ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,3,                              & !ratb(209)
+       ['SO2       ','O3        '],                                            &
+       ['SO3       ','          ','          ','          ']),                 &
+       asad_flux_defn('RXN',50558,'B',.FALSE.,0,3,                              & !ratb(212)
+       ['Monoterp  ','O3        '],                                            &
+       ['Sec_Org   ','          ','          ','          '])                  &
+]
+
+
+TYPE(asad_flux_defn), PARAMETER, PUBLIC :: dest_NOy_tendency(17) = [           &
+       asad_flux_defn('NET',50559,'X',.FALSE.,0,1,                             &
+       ['NO        ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50560,'X',.FALSE.,0,1,                             &
+       ['NO2       ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50561,'X',.FALSE.,0,1,                             &
+       ['PAN       ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50562,'X',.FALSE.,0,1,                             &
+       ['HONO2     ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50563,'X',.FALSE.,0,1,                             &
+       ['ClONO2    ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50564,'X',.FALSE.,0,1,                             &
+       ['N2O5      ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50565,'X',.FALSE.,0,1,                             &
+       ['HO2NO2    ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50566,'X',.FALSE.,0,1,                             &
+       ['ClNO2     ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50567,'X',.FALSE.,0,1,                             &
+       ['NO3       ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50568,'X',.FALSE.,0,1,                             &
+       ['BrONO2    ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50569,'X',.FALSE.,0,1,                             &
+       ['HONO      ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50570,'X',.FALSE.,0,1,                             &
+       ['N         ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50571,'X',.FALSE.,0,1,                             &
+       ['MeONO2    ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50572,'X',.FALSE.,0,1,                             &
+       ['MPAN      ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50573,'X',.FALSE.,0,1,                             &
+       ['PPAN      ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50574,'X',.FALSE.,0,1,                             &
+       ['ISON      ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50575,'X',.FALSE.,0,1,                             &
+       ['NALD      ','          '],                                            &
+       ['          ','          ','          ','          '])                  &
+]
+
+
+TYPE(asad_flux_defn), PARAMETER, PUBLIC :: dest_Bry_tendency(6) = [            &
+       asad_flux_defn('NET',50576,'X',.FALSE.,0,1,                             &
+       ['Br        ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50577,'X',.FALSE.,0,1,                             &
+       ['BrO       ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50578,'X',.FALSE.,0,1,                             &
+       ['HBr       ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50579,'X',.FALSE.,0,1,                             &
+       ['HOBr      ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50580,'X',.FALSE.,0,1,                             &
+       ['BrCl      ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50581,'X',.FALSE.,0,1,                             &
+       ['Br2       ','          '],                                            &
+       ['          ','          ','          ','          '])                  &
+]
+
+TYPE(asad_flux_defn), PARAMETER, PUBLIC :: dest_Cly_tendency(7) = [            &
+       asad_flux_defn('NET',50582,'X',.FALSE.,0,1,                             &
+       ['Cl        ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50583,'X',.FALSE.,0,1,                             &
+       ['ClO       ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50584,'X',.FALSE.,0,1,                             &
+       ['OClO      ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50585,'X',.FALSE.,0,1,                             &
+       ['HOCl      ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50586,'X',.FALSE.,0,1,                             &
+       ['HCl       ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50587,'X',.FALSE.,0,1,                             &
+       ['Cl2O2     ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50588,'X',.FALSE.,0,1,                             &
+       ['Cl2       ','          '],                                            &
+       ['          ','          ','          ','          '])                  &
+]
+
+TYPE(asad_flux_defn), PARAMETER, PUBLIC :: dest_OH_COCl2_tendency(2) = [       &
+       asad_flux_defn('NET',50589,'X',.FALSE.,0,1,                             &
+       ['OH        ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50590,'X',.FALSE.,0,1,                             &
+       ['COCl2     ','          '],                                            &
+       ['          ','          ','          ','          '])                  &
+]
+
+TYPE(asad_flux_defn), PARAMETER, PUBLIC :: dest_Ox_tendency(3) = [             &
+       asad_flux_defn('NET',50591,'X',.FALSE.,0,1,                             &
+       ['O3        ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50592,'X',.FALSE.,0,1,                             &
+       ['O(3P)     ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('NET',50593,'X',.FALSE.,0,1,                             &
+       ['O(1D)     ','          '],                                            &
+       ['          ','          ','          ','          '])                  &
+]
+
+TYPE(asad_flux_defn), PARAMETER, PUBLIC :: dest_wetdep(13) = [                 &
+       asad_flux_defn('DEP',50594,'W',.FALSE.,0,1,                             &
+       ['O3        ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50595,'W',.FALSE.,0,1,                             &
+       ['NO3       ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50596,'W',.FALSE.,0,1,                             &
+       ['N2O5      ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50597,'W',.FALSE.,0,1,                             &
+       ['HO2NO2    ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50598,'W',.FALSE.,0,1,                             &
+       ['HONO2     ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50599,'W',.FALSE.,0,1,                             &
+       ['BrONO2    ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50600,'W',.FALSE.,0,1,                             &
+       ['HCl       ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50601,'W',.FALSE.,0,1,                             &
+       ['HOCl      ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50602,'W',.FALSE.,0,1,                             &
+       ['HBr       ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50603,'W',.FALSE.,0,1,                             &
+       ['HOBr      ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50604,'W',.FALSE.,0,1,                             &
+       ['ClONO2    ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50605,'W',.FALSE.,0,1,                             &
+       ['HONO      ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50606,'W',.FALSE.,0,1,                             &
+       ['ISON      ','          '],                                            &
+       ['          ','          ','          ','          '])                  &
+]
+
+TYPE(asad_flux_defn), PARAMETER, PUBLIC :: dest_drydep(12) = [                 &
+       asad_flux_defn('DEP',50607,'D',.FALSE.,0,1,                             &
+       ['NO        ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50608,'D',.FALSE.,0,1,                             &
+       ['NO3       ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50609,'D',.FALSE.,0,1,                             &
+       ['NO2       ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50610,'D',.FALSE.,0,1,                             &
+       ['N2O5      ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50611,'D',.FALSE.,0,1,                             &
+       ['HO2NO2    ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50612,'D',.FALSE.,0,1,                             &
+       ['HONO2     ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50613,'D',.FALSE.,0,1,                             &
+       ['HONO      ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50614,'D',.FALSE.,0,1,                             &
+       ['PAN       ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50615,'D',.FALSE.,0,1,                             &
+       ['PPAN      ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50616,'D',.FALSE.,0,1,                             &
+       ['ISON      ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50617,'D',.FALSE.,0,1,                             &
+       ['MPAN      ','          '],                                            &
+       ['          ','          ','          ','          ']),                 &
+       asad_flux_defn('DEP',50618,'D',.FALSE.,0,1,                             &
+       ['NALD      ','          '],                                            &
+       ['          ','          ','          ','          '])                  &
+]
+
+TYPE(asad_flux_defn), PARAMETER, PUBLIC :: dest_vslsmip(5) = [                 &
+       asad_flux_defn('RXN',50619,'J',.FALSE.,0,4,                             &
+       ['CH2Cl2    ','PHOTON    '],                                            &
+       ['Cl        ','Cl        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50620,'J',.FALSE.,0,4,                             &
+       ['CHCl3     ','PHOTON    '],                                            &
+       ['CHCl2O2   ','Cl        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50621,'J',.FALSE.,0,4,                             &
+       ['C2H4Cl2   ','PHOTON    '],                                            &
+       ['Cl        ','Cl        ','          ','          ']),                 &
+       asad_flux_defn('RXN',50622,'B',.FALSE.,0,5,                             &
+       ['CFCl3     ','O(1D)     '],                                            &
+       ['Cl        ','Cl        ','ClO       ','          ']),                 &
+       asad_flux_defn('RXN',50623,'B',.FALSE.,0,5,                             &
+       ['CFCl3     ','OH        '],                                            &
+       ['Cl        ','Cl        ','ClO       ','          '])                  & 
+]
 PUBLIC :: asad_load_default_fluxes
 
 CHARACTER(LEN=*), PARAMETER, PRIVATE :: ModuleName='ASAD_FLUX_DAT'
@@ -9096,6 +10285,22 @@ TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_halocarbon_drydep(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_halocarbon_rxn_fluxes(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_trophet_ssa(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_trophet_ssa_n2o5(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_NOy_budget(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_Bry_budget(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_Cly_budget(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_Cly_budget_2(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_COCl2_budget(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_OH_prod(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_Ox_loss(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_Ox_loss_2(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_NOy_tendency(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_Bry_tendency(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_Cly_tendency(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_OH_COCl2_tendency(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_Ox_tendency(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_wetdep(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_drydep(:)
+TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_dest_vslsmip(:)
 TYPE(asad_flux_defn), ALLOCATABLE, SAVE :: aa_het_chem_n2o5_h2o(:)
 
 INTEGER :: p1                   ! start position in asad_chemical_fluxes array
@@ -9282,7 +10487,13 @@ IF (ukca_config%l_ukca_strattrop .OR. ukca_config%l_ukca_deststrattrop) THEN
       aa_trophet_ssa_n2o5 = asad_trophet_ssa_n2o5
     END IF
   END IF
- 
+
+  IF ( .NOT. ukca_config%l_ukca_trophet_ssa) THEN
+    ! aa_het_chem_n2o5_h2o
+    ALLOCATE(aa_het_chem_n2o5_h2o(SIZE(het_chem_n2o5_h2o)))
+    aa_het_chem_n2o5_h2o = het_chem_n2o5_h2o
+  END IF
+
   ! DEST fluxes
   IF (ukca_config%l_ukca_deststrattrop) THEN
     ! aa_dest_strat_het_fluxes
@@ -9297,13 +10508,41 @@ IF (ukca_config%l_ukca_strattrop .OR. ukca_config%l_ukca_deststrattrop) THEN
     ! aa_dest_halocarbon_rxn_fluxes
     ALLOCATE(aa_dest_halocarbon_rxn_fluxes(SIZE(dest_halocarbon_rxn_fluxes)))
     aa_dest_halocarbon_rxn_fluxes = dest_halocarbon_rxn_fluxes
+    ALLOCATE(aa_dest_NOy_budget(SIZE(dest_NOy_budget)))
+    aa_dest_NOy_budget = dest_NOy_budget
+    ALLOCATE(aa_dest_Bry_budget(SIZE(dest_Bry_budget)))
+    aa_dest_Bry_budget = dest_Bry_budget
+    ALLOCATE(aa_dest_Cly_budget(SIZE(dest_Cly_budget)))
+    aa_dest_Cly_budget = dest_Cly_budget
+    ALLOCATE(aa_dest_Cly_budget_2(SIZE(dest_Cly_budget_2)))
+    aa_dest_Cly_budget_2 = dest_Cly_budget_2
+    ALLOCATE(aa_dest_COCl2_budget(SIZE(dest_COCl2_budget)))
+    aa_dest_COCl2_budget = dest_COCl2_budget
+    ALLOCATE(aa_dest_OH_prod(SIZE(dest_OH_prod)))
+    aa_dest_OH_prod = dest_OH_prod
+    ALLOCATE(aa_dest_Ox_loss(SIZE(dest_Ox_loss)))
+    aa_dest_Ox_loss = dest_Ox_loss    
+    ALLOCATE(aa_dest_Ox_loss_2(SIZE(dest_Ox_loss_2)))
+    aa_dest_Ox_loss_2 = dest_Ox_loss_2 
+    ALLOCATE(aa_dest_NOy_tendency(SIZE(dest_NOy_tendency)))
+    aa_dest_NOy_tendency = dest_NOy_tendency 
+    ALLOCATE(aa_dest_Bry_tendency(SIZE(dest_Bry_tendency)))
+    aa_dest_Bry_tendency = dest_Bry_tendency 
+    ALLOCATE(aa_dest_Cly_tendency(SIZE(dest_Cly_tendency)))
+    aa_dest_Cly_tendency = dest_Cly_tendency 
+    ALLOCATE(aa_dest_OH_COCl2_tendency(SIZE(dest_OH_COCl2_tendency)))
+    aa_dest_OH_COCl2_tendency = dest_OH_COCl2_tendency 
+    ALLOCATE(aa_dest_Ox_tendency(SIZE(dest_Ox_tendency)))
+    aa_dest_Ox_tendency = dest_Ox_tendency 
+    ALLOCATE(aa_dest_wetdep(SIZE(dest_wetdep)))
+    aa_dest_wetdep = dest_wetdep
+    ALLOCATE(aa_dest_drydep(SIZE(dest_drydep)))
+    aa_dest_drydep = dest_drydep
+    ALLOCATE(aa_dest_vslsmip(SIZE(dest_vslsmip)))
+    aa_dest_vslsmip = dest_vslsmip
   END IF
 
-  IF ( .NOT. ukca_config%l_ukca_trophet_ssa) THEN
-    ! aa_het_chem_n2o5_h2o
-    ALLOCATE(aa_het_chem_n2o5_h2o(SIZE(het_chem_n2o5_h2o)))
-    aa_het_chem_n2o5_h2o = het_chem_n2o5_h2o
-  END IF
+
 
 ELSE IF (ukca_config%l_ukca_cristrat) THEN
   ! Select the asad diagnostics appropriate for CRI-Strat chemistry and
@@ -9516,7 +10755,6 @@ ELSE IF (ukca_config%l_ukca_cristrat) THEN
   ALLOCATE(aa_het_chem_n2o5_h2o(SIZE(het_chem_n2o5_h2o)))
   aa_het_chem_n2o5_h2o = het_chem_n2o5_h2o
 
-
 ELSE IF (ukca_config%l_ukca_offline .OR. ukca_config%l_ukca_offline_be) THEN
   ! Select the asad diagnostics appropriate for Offline Oxidants chemistry and
   ! allocate the generic flux arrays according to the model configuration
@@ -9602,6 +10840,38 @@ IF (ALLOCATED(aa_trophet_ssa))                                                 &
    n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_trophet_ssa)
 IF (ALLOCATED(aa_trophet_ssa_n2o5))                                            &
    n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_trophet_ssa_n2o5)
+IF (ALLOCATED(aa_dest_NOy_budget))                                             &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_NOy_budget)
+IF (ALLOCATED(aa_dest_Bry_budget))                                             &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_Bry_budget)
+IF (ALLOCATED(aa_dest_Cly_budget))                                             &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_Cly_budget)
+IF (ALLOCATED(aa_dest_Cly_budget_2))                                           &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_Cly_budget_2)
+IF (ALLOCATED(aa_dest_COCl2_budget))                                           &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_COCl2_budget)
+IF (ALLOCATED(aa_dest_OH_prod))                                                &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_OH_prod)
+IF (ALLOCATED(aa_dest_Ox_loss))                                                &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_Ox_loss)
+IF (ALLOCATED(aa_dest_Ox_loss_2))                                              &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_Ox_loss_2)
+IF (ALLOCATED(aa_dest_NOy_tendency))                                           &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_NOy_tendency)
+IF (ALLOCATED(aa_dest_Bry_tendency))                                           &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_Bry_tendency)
+IF (ALLOCATED(aa_dest_Cly_tendency))                                           &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_Cly_tendency)
+IF (ALLOCATED(aa_dest_OH_COCl2_tendency))                                      &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_OH_COCl2_tendency)
+IF (ALLOCATED(aa_dest_Ox_tendency))                                            &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_Ox_tendency)
+IF (ALLOCATED(aa_dest_wetdep))                                            &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_wetdep)
+IF (ALLOCATED(aa_dest_drydep))                                            &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_drydep)
+IF (ALLOCATED(aa_dest_vslsmip))                                           &
+   n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_dest_vslsmip)
 IF (ALLOCATED(aa_het_chem_n2o5_h2o))                                           &
    n_chemical_fluxes = n_chemical_fluxes + SIZE(aa_het_chem_n2o5_h2o)
 
@@ -9780,6 +11050,87 @@ END IF
 IF (ALLOCATED(aa_trophet_ssa_n2o5)) THEN
   p2 = p1 + SIZE(aa_trophet_ssa_n2o5) - 1
   asad_chemical_fluxes(p1:p2) = aa_trophet_ssa_n2o5(:)
+  p1 = p2 + 1
+END IF
+IF (ALLOCATED(aa_dest_NOy_budget)) THEN
+  p2 = p1 + SIZE(aa_dest_NOy_budget) - 1
+  asad_chemical_fluxes(p1:p2) = aa_dest_NOy_budget(:)
+  p1 = p2 + 1
+END IF
+IF (ALLOCATED(aa_dest_Bry_budget)) THEN
+  p2 = p1 + SIZE(aa_dest_Bry_budget) - 1
+  asad_chemical_fluxes(p1:p2) = aa_dest_Bry_budget(:)
+  p1 = p2 + 1
+END IF
+IF (ALLOCATED(aa_dest_Cly_budget)) THEN
+  p2 = p1 + SIZE(aa_dest_Cly_budget) - 1
+  asad_chemical_fluxes(p1:p2) = aa_dest_Cly_budget(:)
+  p1 = p2 + 1
+END IF
+IF (ALLOCATED(aa_dest_Cly_budget_2)) THEN
+  p2 = p1 + SIZE(aa_dest_Cly_budget_2) - 1
+  asad_chemical_fluxes(p1:p2) = aa_dest_Cly_budget_2(:)
+  p1 = p2 + 1
+END IF
+IF (ALLOCATED(aa_dest_COCl2_budget)) THEN
+  p2 = p1 + SIZE(aa_dest_COCl2_budget) - 1
+  asad_chemical_fluxes(p1:p2) = aa_dest_COCl2_budget(:)
+  p1 = p2 + 1
+END IF
+IF (ALLOCATED(aa_dest_OH_prod)) THEN
+  p2 = p1 + SIZE(aa_dest_OH_prod) - 1
+  asad_chemical_fluxes(p1:p2) = aa_dest_OH_prod(:)
+  p1 = p2 + 1
+END IF
+IF (ALLOCATED(aa_dest_Ox_loss)) THEN
+  p2 = p1 + SIZE(aa_dest_Ox_loss) - 1
+  asad_chemical_fluxes(p1:p2) = aa_dest_Ox_loss(:)
+  p1 = p2 + 1
+END IF
+IF (ALLOCATED(aa_dest_Ox_loss_2)) THEN
+  p2 = p1 + SIZE(aa_dest_Ox_loss_2) - 1
+  asad_chemical_fluxes(p1:p2) = aa_dest_Ox_loss_2(:)
+  p1 = p2 + 1
+END IF
+IF (ALLOCATED(aa_dest_NOy_tendency)) THEN
+  p2 = p1 + SIZE(aa_dest_NOy_tendency) - 1
+  asad_chemical_fluxes(p1:p2) = aa_dest_NOy_tendency(:)
+  p1 = p2 + 1
+END IF
+IF (ALLOCATED(aa_dest_Bry_tendency)) THEN
+  p2 = p1 + SIZE(aa_dest_Bry_tendency) - 1
+  asad_chemical_fluxes(p1:p2) = aa_dest_Bry_tendency(:)
+  p1 = p2 + 1
+END IF
+IF (ALLOCATED(aa_dest_Cly_tendency)) THEN
+  p2 = p1 + SIZE(aa_dest_Cly_tendency) - 1
+  asad_chemical_fluxes(p1:p2) = aa_dest_Cly_tendency(:)
+  p1 = p2 + 1
+END IF
+IF (ALLOCATED(aa_dest_OH_COCl2_tendency)) THEN
+  p2 = p1 + SIZE(aa_dest_OH_COCl2_tendency) - 1
+  asad_chemical_fluxes(p1:p2) = aa_dest_OH_COCl2_tendency(:)
+  p1 = p2 + 1
+END IF
+IF (ALLOCATED(aa_dest_Ox_tendency)) THEN
+  p2 = p1 + SIZE(aa_dest_Ox_tendency) - 1
+  asad_chemical_fluxes(p1:p2) = aa_dest_Ox_tendency(:)
+  p1 = p2 + 1
+END IF
+IF (ALLOCATED(aa_dest_wetdep)) THEN
+  p2 = p1 + SIZE(aa_dest_wetdep) - 1
+  asad_chemical_fluxes(p1:p2) = aa_dest_wetdep(:)
+  p1 = p2 + 1
+END IF
+IF (ALLOCATED(aa_dest_drydep)) THEN
+  p2 = p1 + SIZE(aa_dest_drydep) - 1
+  asad_chemical_fluxes(p1:p2) = aa_dest_drydep(:)
+  p1 = p2 + 1
+END IF
+IF (ALLOCATED(aa_dest_vslsmip)) THEN
+  p2 = p1 + SIZE(aa_dest_vslsmip) - 1
+  asad_chemical_fluxes(p1:p2) = aa_dest_vslsmip(:)
+  p1 = p2 + 1
 END IF
 IF (ALLOCATED(aa_het_chem_n2o5_h2o)) THEN
   p2 = p1 + SIZE(aa_het_chem_n2o5_h2o) - 1
@@ -9874,7 +11225,21 @@ IF (ALLOCATED(aa_dest_strat_het_fluxes)) DEALLOCATE(aa_dest_strat_het_fluxes)
 IF (ALLOCATED(aa_dest_halocarbon_wetdep)) DEALLOCATE(aa_dest_halocarbon_wetdep)
 IF (ALLOCATED(aa_dest_halocarbon_drydep)) DEALLOCATE(aa_dest_halocarbon_drydep)
 IF (ALLOCATED(aa_dest_halocarbon_rxn_fluxes)) DEALLOCATE(aa_dest_halocarbon_rxn_fluxes)
-
+IF (ALLOCATED(aa_dest_NOy_budget))       DEALLOCATE(aa_dest_NOy_budget)
+IF (ALLOCATED(aa_dest_Bry_budget))       DEALLOCATE(aa_dest_Bry_budget)
+IF (ALLOCATED(aa_dest_Cly_budget))       DEALLOCATE(aa_dest_Cly_budget)
+IF (ALLOCATED(aa_dest_Cly_budget_2))     DEALLOCATE(aa_dest_Cly_budget_2)
+IF (ALLOCATED(aa_dest_COCl2_budget))     DEALLOCATE(aa_dest_COCl2_budget)
+IF (ALLOCATED(aa_dest_OH_prod))          DEALLOCATE(aa_dest_OH_prod)
+IF (ALLOCATED(aa_dest_Ox_loss_2))        DEALLOCATE(aa_dest_Ox_loss_2)
+IF (ALLOCATED(aa_dest_NOy_tendency))     DEALLOCATE(aa_dest_NOy_tendency)
+IF (ALLOCATED(aa_dest_Bry_tendency))     DEALLOCATE(aa_dest_Bry_tendency)
+IF (ALLOCATED(aa_dest_Cly_tendency))     DEALLOCATE(aa_dest_Cly_tendency)
+IF (ALLOCATED(aa_dest_OH_COCl2_tendency)) DEALLOCATE(aa_dest_OH_COCl2_tendency)
+IF (ALLOCATED(aa_dest_Ox_tendency))      DEALLOCATE(aa_dest_Ox_tendency)
+IF (ALLOCATED(aa_dest_wetdep))           DEALLOCATE(aa_dest_wetdep)
+IF (ALLOCATED(aa_dest_drydep))           DEALLOCATE(aa_dest_drydep)
+IF (ALLOCATED(aa_dest_vslsmip))          DEALLOCATE(aa_dest_vslsmip)
 
 IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
 

@@ -305,7 +305,7 @@ chch_t1(27,'BrCl      ',1,'TR        ','          ',0,0,s+st+cs,0,0,107),      &
 chch_t1(27,'BrCl      ',1,'TR        ','          ',0,1,dest,0,0,107),         &
 !  28        WD: 11, VS_note - DEST add new species that dry deposits
 chch_t1(28,'BrONO2    ',1,'TR        ','          ',0,1,s+st+cs,0,0,107),      &
-! DEST - BrONO2 dry deposits
+! DEST - BrNO2 dry deposits
 chch_t1(28,'BrONO2    ',1,'TR        ','          ',1,1,dest,0,0,107),         &
 !  29
 chch_t1(29,'N2O       ',1,'TR        ','          ',0,0,s+st+cs+dest,0,0,107), &
@@ -3508,7 +3508,6 @@ ratb_t1(84,'N         ','O2        ','NO        ','O(3P)     ','          ',   &
 ! Yao: original k0=2.50e-22, disable when trop_hetchem is enabled
 ratb_t1(85,'N2O5      ','H2O       ','HONO2     ','HONO2     ','          ',   &
  '         ',2.50e-22, 0.00,0.00,0.00,0.00,0.00,0.00,ti+t+st+cs+dest,0,th,107),&
-
 ! B086 Poschl00
 ratb_t1(86,'NO        ','ISO2      ','ISON      ','          ','          ',   &
 '          ',1.12e-13,  0.00, -360.00, 0.00, 0.00, 0.00, 0.00,ti+st+dest,      &
@@ -9292,7 +9291,6 @@ IF (ukca_config%l_ukca_emsdrvn_ch4) qualifier = qualifier + ce
 IF (ukca_config%i_ukca_chem_version >= 121) qualifier = qualifier + rm
 ! Qualifier for adding iodine chemistry for DEST
 IF (ukca_config%l_ukca_dest_iodine) qualifier = qualifier + di
-
 ! --LS add additonal het. reactions on sea-salt-aerosol
 IF (ukca_config%l_ukca_trophet_ssa) qualifier = qualifier + ths
 
